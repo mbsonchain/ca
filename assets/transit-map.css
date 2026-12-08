@@ -2,6 +2,7 @@
 .network-casing { stroke: #fff; stroke-width: 10; stroke-opacity: .85; }
 .network { stroke-width: 6; }
 .guide-page { --rail-ink: #383269; }
+.guide-page .map-layer::after { content: none; }
 .network.train, .network.in-progress { stroke: var(--rail-ink); }
 .network-key span:first-child::before, .network-key span:nth-child(3)::before { border-color: var(--rail-ink); }
 .network.ferry, .network-casing.ferry { stroke-dasharray: 2 11; }
