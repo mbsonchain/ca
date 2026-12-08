@@ -4,7 +4,7 @@ import { setupMapLabels } from './map-labels.js';
 import { setupCards } from './place-cards.js';
 import { homeClock, startCountdown } from './countdown.js';
 import { bar, bySlug, placeUrl, renderTown } from './town-page.js';
-import { setupDirections, setupMapArtwork, syncMapLinks } from './directions.js';
+import { setupDirections, setupMapArtwork } from './directions.js';
 import { lockMapGestures } from './map-gestures.js';
 
 const main = document.querySelector('#main');
@@ -14,10 +14,13 @@ let artwork;
 function render({ focus = false } = {}) {
   cleanup();
   cleanup = () => {};
-  const path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+  let path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+  if (path === '/travel-guide/territories') {
+    path = '/travel-guide';
+    history.replaceState(history.state, '', path + location.search + location.hash);
+  }
   const home = path === '/';
-  const territories = path === '/travel-guide/territories';
-  const atlas = home || territories || path === '/travel-guide' ? mountAtlas(main, home, territories) : null;
+  const atlas = home || path === '/travel-guide' ? mountAtlas(main, home) : null;
   document.body.classList.toggle('fixed-map-page', Boolean(atlas));
   if (atlas && !artwork) artwork = setupMapArtwork(atlas);
   if (!atlas && artwork) { artwork.dispose(); artwork = null; }
@@ -34,19 +37,14 @@ function render({ focus = false } = {}) {
     cleanup = () => { stopClock(); clock.remove(); };
   } else if (atlas) {
     section = 'guide';
-    document.title = (territories ? 'Territories' : 'Travel guide') + ' — CONAMORE';
-    if (territories) atlas.querySelector('.territory-key').open = window.matchMedia('(min-width: 980px) and (min-height: 650px)').matches;
+    document.title = 'Travel guide — CONAMORE';
     const cleanLabels = setupMapLabels(atlas);
-    const directions = territories ? null : setupDirections(atlas, artwork);
-    if (territories) {
-      syncMapLinks(atlas, 'political');
-      artwork.show('political');
-    }
+    const directions = setupDirections(atlas, artwork);
     const cleanCards = setupCards(main, button => {
       const p = bySlug.get(button.dataset.place);
       return { title: p.name, intro: p.intro, eyebrow: p.region, url: placeUrl(p) };
     }, directions);
-    cleanup = () => { cleanCards(); cleanLabels(); directions?.dispose(); };
+    cleanup = () => { cleanCards(); cleanLabels(); directions.dispose(); };
   } else if (path.startsWith('/travel-guide/') && bySlug.has(path.split('/')[2]) && path.split('/').length === 3) {
     section = 'guide';
     const place = bySlug.get(path.split('/')[2]);

@@ -62,16 +62,13 @@ export function setupCards(main, getContent, directions) {
       active?.setAttribute('aria-expanded', 'false');
       active = button;
       const item = getContent(button);
-      const routeAction = directions
-        ? '<button type="button" class="card-directions">Directions</button>'
-        : `<a class="card-directions" href="/travel-guide?to=${encodeURIComponent(button.dataset.place)}">Directions</a>`;
       card.innerHTML = `<button type="button" class="card-close" aria-label="Close preview">×</button>
         <span class="eyebrow">${escape(item.eyebrow)}</span><h2>${escape(item.title)}</h2>
         ${item.intro ? `<p>${escape(item.intro)}</p>` : ''}
-        <div class="card-actions">${routeAction}<a href="${item.url}">Explore</a></div>
+        <div class="card-actions"><button type="button" class="card-directions">Directions</button><a href="${item.url}">Explore</a></div>
         <div class="station-info"></div>`;
       card.querySelector('.card-close').addEventListener('click', () => close({ restoreFocus: true }));
-      if (directions) card.querySelector('.card-directions').addEventListener('click', () => {
+      card.querySelector('.card-directions').addEventListener('click', () => {
         close();
         directions.openTo(button.dataset.place, () => focusMarker(button));
       });

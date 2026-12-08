@@ -22,16 +22,13 @@ function field(key) {
 const mapViews = [
   ['road', 'driving', '/travel-guide'],
   ['transit', 'transit', '/travel-guide?mode=transit'],
-  ['political', 'political', '/travel-guide/territories'],
 ];
 
-export function directionsControls(territoryKey = '') {
-  const view = territoryKey ? 'political' : 'road';
+export function directionsControls() {
   const tabs = mapViews.map(([id, label, href]) =>
-    `<a data-view="${id}" href="${href}"${id === view ? ' aria-current="page"' : ''}>${label}</a>`).join('');
-  const key = territoryKey || '<div class="network-key" hidden><span>Train</span><span>Ferry</span><span>In progress</span></div>';
+    `<a data-view="${id}" href="${href}"${id === 'road' ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+  const key = '<div class="network-key" hidden><span>Train</span><span>Ferry</span><span>In progress</span></div>';
   const menu = `<div class="map-tools"><nav class="map-modes" aria-label="Map views">${tabs}</nav>${key}</div>`;
-  if (territoryKey) return menu;
   return menu + `
     <section class="trip-sheet" aria-label="Directions" hidden>
       <div class="sheet-bar"><button type="button" class="sheet-handle" aria-expanded="true" aria-controls="trip-body"><span>Directions</span><i aria-hidden="true"></i></button>
@@ -41,14 +38,13 @@ export function directionsControls(territoryKey = '') {
 }
 
 // Carry the current trip across map views so returning to directions restores its stops.
-export function syncMapLinks(page, view) {
+function syncMapLinks(page, view) {
   for (const link of page.querySelectorAll('.map-modes a')) {
     const params = new URLSearchParams(location.search);
     if (link.dataset.view === 'transit') params.set('mode', 'transit');
     else params.delete('mode');
     const query = params.toString();
-    const path = link.dataset.view === 'political' ? '/travel-guide/territories' : '/travel-guide';
-    link.setAttribute('href', path + (query ? '?' + query : ''));
+    link.setAttribute('href', '/travel-guide' + (query ? '?' + query : ''));
     if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
@@ -77,7 +73,7 @@ export function setupMapArtwork(page) {
         return;
       }
       ready.add(mode);
-      if (mode === (requested === 'political' ? 'transit' : requested)) reveal(requested);
+      reveal(mode);
     }
     if (image.complete && image.naturalWidth) prepare();
     else image.addEventListener('load', prepare, { once: true, signal: controller.signal });
@@ -87,7 +83,7 @@ export function setupMapArtwork(page) {
     layers,
     show(mode) {
       requested = mode;
-      if (mode === 'home' || ready.has(mode === 'political' ? 'transit' : mode)) reveal(mode);
+      if (mode === 'home' || ready.has(mode)) reveal(mode);
     },
     dispose() { controller.abort(); },
   };
