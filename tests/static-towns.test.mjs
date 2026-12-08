@@ -13,6 +13,14 @@ test('towns and both interview URLs are static documents, and only home shows th
   const territories = await read('travel-guide/territories');
   assert.match(territories, /class="atlas-page guide-page territory-preview"/);
   assert.match(territories, /class="territory-key"/);
+  assert.match(territories, /data-artwork="political"/);
+  assert.doesNotMatch(territories, /class="trip-sheet"/);
+  for (const html of [guide, territories]) {
+    const menu = html.match(/<nav class="map-modes"[^>]*>(.*?)<\/nav>/s)[1];
+    assert.deepEqual([...menu.matchAll(/>([^<]+)<\/a>/g)].map(match => match[1]), ['driving', 'transit', 'political']);
+    const current = html === guide ? 'road' : 'political';
+    assert.match(menu, new RegExp('data-view="' + current + '"[^>]*aria-current="page"'));
+  }
   assert.match(territories, /Island Formal/);
   assert.doesNotMatch(guide + home, /territory-preview|territory-key/);
   assert.match(home, /class="site-countdown"/);

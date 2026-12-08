@@ -26,6 +26,7 @@ function flowers() {
 const homeDescription = 'The terrain of CONAMORE, with a dot for each town.';
 const roadDescription = 'CONAMORE road map. Choose a town to explore or get directions.';
 const transitDescription = 'CONAMORE rail and ferry map. Choose a town for departures and directions.';
+const politicalDescription = 'Political map of CONAMORE, showing its nine territories and towns.';
 const homeDots = towns.map(town => `<circle cx="${town.x}" cy="${town.y}" r="7"/>`).join('');
 const homeActions = `<a class="home-map-link" href="/travel-guide" aria-label="Explore the CONAMORE travel guide"></a>
   <h1 class="wordmark"><a href="/travel-guide">CONAMORE</a></h1>`;
@@ -45,26 +46,26 @@ function guideTools(territories) {
   const key = territories ? `<details class="territory-key">
     <summary>Territory key</summary>
     <ul>${territoryKey.map(([name, color, status]) => `<li style="--territory-ink:${color}"><span>${name}</span>${status ? `<small>${status}</small>` : ''}</li>`).join('')}</ul>
-    <a href="/travel-guide">Standard map</a>
   </details>` : '';
   return `<h1 class="sr-only">${territories ? 'Territories of the Free Territory of Conamore' : 'travel guide'}</h1>
   <button class="guide-background" aria-label="Show place names" aria-pressed="false" aria-controls="map-labels"></button>
-  ${territories ? key : flowers()}${directionsControls()}`;
+  ${territories ? '' : flowers()}${directionsControls(key)}`;
 }
 const guideActions = `${towns.map(p => `<button class="hotspot" style="--x:${p.x / 1024 * 100}%;--y:${p.y / 1536 * 100}%" data-place="${p.slug}" aria-label="${escape(p.name)}" aria-expanded="false" aria-controls="place-card"></button>`).join('')}
           <div id="map-labels" class="map-labels" aria-hidden="true" hidden>${towns.map(mapLabel).join('')}</div>`;
 
 export function renderAtlas(home, territories = false) {
-  return `${bar({ home })}<div class="atlas-page ${home ? 'home' : 'guide-page'}${territories ? ' territory-preview' : ''}" data-artwork="${home ? 'home' : 'road'}">
+  const terrain = home || territories;
+  return `${bar({ home })}<div class="atlas-page ${home ? 'home' : 'guide-page'}${territories ? ' territory-preview' : ''}" data-artwork="${home ? 'home' : territories ? 'political' : 'road'}">
     <div class="atlas-tools">${home ? '' : guideTools(territories)}</div>
     <section class="map-stage" aria-label="Explore the places of CONAMORE">
       <div class="map-canvas">
-        <div class="map-layer road-layer"${home ? ' hidden' : ''}>
-          <img class="map-image" src="${mapImage}" width="1024" height="1536" alt="${roadDescription}" fetchpriority="${home ? 'low' : 'high'}">
+        <div class="map-layer road-layer"${terrain ? ' hidden' : ''}>
+          <img class="map-image" src="${mapImage}" width="1024" height="1536" alt="${roadDescription}" fetchpriority="${terrain ? 'low' : 'high'}">
           <svg class="route-overlay" viewBox="0 0 1024 1536" aria-hidden="true"></svg>
         </div>
-        <div class="map-layer transit-layer"${home ? '' : ' hidden'}>
-          <img class="map-image" src="/assets/conamore-transit-terrain.webp" width="1024" height="1536" alt="${home ? homeDescription : transitDescription}" fetchpriority="${home ? 'high' : 'low'}">
+        <div class="map-layer transit-layer"${terrain ? '' : ' hidden'}>
+          <img class="map-image" src="/assets/conamore-transit-terrain.webp" width="1024" height="1536" alt="${home ? homeDescription : territories ? politicalDescription : transitDescription}" fetchpriority="${terrain ? 'high' : 'low'}">
           <svg class="home-dots" viewBox="0 0 1024 1536" aria-hidden="true">${homeDots}</svg>
           <svg class="route-overlay" viewBox="0 0 1024 1536" aria-hidden="true"></svg>
         </div>
@@ -85,7 +86,7 @@ export function mountAtlas(main, home, territories = false) {
     page.className = 'atlas-page ' + view + (territories ? ' territory-preview' : '');
     page.querySelector('.atlas-tools').innerHTML = home ? '' : guideTools(territories);
     page.querySelector('.atlas-actions').innerHTML = home ? homeActions : guideActions;
-    page.querySelector('.transit-layer img').alt = home ? homeDescription : transitDescription;
+    page.querySelector('.transit-layer img').alt = home ? homeDescription : territories ? politicalDescription : transitDescription;
     const homeLink = main.querySelector('.page-bar a[href="/"]');
     if (home) homeLink.setAttribute('aria-current', 'page');
     else homeLink.removeAttribute('aria-current');

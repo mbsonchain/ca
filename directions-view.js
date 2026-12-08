@@ -79,7 +79,7 @@ export function routeResult(from, to, mode, route, now, extra) {
       <details data-keep="steps"><summary>Trip details</summary><ol class="journey-steps">${list}</ol></details>`;
   } else if (route?.status === 'here') content = '<p>You’re already at your destination.</p>';
   else if (route?.status === 'unconnected') {
-    content = mode === 'transit' ? '<p>No rail or ferry connection between these towns. Try Road.</p>' : '<p>No open road or ferry route between these towns.</p>';
+    content = mode === 'transit' ? '<p>No rail or ferry connection between these towns. Try driving.</p>' : '<p>No open road or ferry route between these towns.</p>';
   }
   if (mode === 'transit') content += `<p class="service-day">${now.day} · Pacific time</p>`;
   return notice + content + (mode === 'road' ? roadNotices(extra) : '');

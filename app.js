@@ -4,7 +4,7 @@ import { setupMapLabels } from './map-labels.js';
 import { setupCards } from './place-cards.js';
 import { homeClock, startCountdown } from './countdown.js';
 import { bar, bySlug, placeUrl, renderTown } from './town-page.js';
-import { setupDirections, setupMapArtwork } from './directions.js';
+import { setupDirections, setupMapArtwork, syncMapLinks } from './directions.js';
 import { lockMapGestures } from './map-gestures.js';
 
 const main = document.querySelector('#main');
@@ -37,12 +37,16 @@ function render({ focus = false } = {}) {
     document.title = (territories ? 'Territories' : 'Travel guide') + ' — CONAMORE';
     if (territories) atlas.querySelector('.territory-key').open = window.matchMedia('(min-width: 980px) and (min-height: 650px)').matches;
     const cleanLabels = setupMapLabels(atlas);
-    const directions = setupDirections(atlas, artwork);
+    const directions = territories ? null : setupDirections(atlas, artwork);
+    if (territories) {
+      syncMapLinks(atlas, 'political');
+      artwork.show('political');
+    }
     const cleanCards = setupCards(main, button => {
       const p = bySlug.get(button.dataset.place);
       return { title: p.name, intro: p.intro, eyebrow: p.region, url: placeUrl(p) };
     }, directions);
-    cleanup = () => { cleanCards(); cleanLabels(); directions.dispose(); };
+    cleanup = () => { cleanCards(); cleanLabels(); directions?.dispose(); };
   } else if (path.startsWith('/travel-guide/') && bySlug.has(path.split('/')[2]) && path.split('/').length === 3) {
     section = 'guide';
     const place = bySlug.get(path.split('/')[2]);
@@ -76,7 +80,10 @@ document.addEventListener('click', event => {
   const url = new URL(link.href);
   if (url.origin !== location.origin || url.hash || /\.[a-z0-9]+$/i.test(url.pathname)) return;
   event.preventDefault();
+  if (link.matches('.map-modes [aria-current="page"]')) return;
+  const mapView = link.dataset.view;
   navigate(url.pathname + url.search);
+  if (mapView) main.querySelector('.map-modes [aria-current]')?.focus({ preventScroll: true });
 });
 window.addEventListener('popstate', () => {
   render({ focus: true });

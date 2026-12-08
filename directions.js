@@ -19,16 +19,39 @@ function field(key) {
     <ul class="town-choices" role="listbox" aria-label="${prompts[key]}" id="choices-${key}" hidden>${options}</ul></div>`;
 }
 
-export function directionsControls() {
-  return `<div class="map-tools"><div class="map-modes" role="group" aria-label="Travel mode">
-    <button type="button" data-mode="road" aria-pressed="true">Road</button>
-    <button type="button" data-mode="transit" aria-pressed="false">transit</button>
-    </div><div class="network-key" hidden><span>Train</span><span>Ferry</span><span>In progress</span></div></div>
+const mapViews = [
+  ['road', 'driving', '/travel-guide'],
+  ['transit', 'transit', '/travel-guide?mode=transit'],
+  ['political', 'political', '/travel-guide/territories'],
+];
+
+export function directionsControls(territoryKey = '') {
+  const view = territoryKey ? 'political' : 'road';
+  const tabs = mapViews.map(([id, label, href]) =>
+    `<a data-view="${id}" href="${href}"${id === view ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+  const key = territoryKey || '<div class="network-key" hidden><span>Train</span><span>Ferry</span><span>In progress</span></div>';
+  const menu = `<div class="map-tools"><nav class="map-modes" aria-label="Map views">${tabs}</nav>${key}</div>`;
+  if (territoryKey) return menu;
+  return menu + `
     <section class="trip-sheet" aria-label="Directions" hidden>
       <div class="sheet-bar"><button type="button" class="sheet-handle" aria-expanded="true" aria-controls="trip-body"><span>Directions</span><i aria-hidden="true"></i></button>
         <button type="button" class="sheet-close" aria-label="Close directions">×</button></div>
       <div id="trip-body"><div class="trip-endpoints">${field('from')}${field('to')}</div><div class="trip-result" aria-live="polite"></div></div>
     </section>`;
+}
+
+// Carry the current trip across map views so returning to directions restores its stops.
+export function syncMapLinks(page, view) {
+  for (const link of page.querySelectorAll('.map-modes a')) {
+    const params = new URLSearchParams(location.search);
+    if (link.dataset.view === 'transit') params.set('mode', 'transit');
+    else params.delete('mode');
+    const query = params.toString();
+    const path = link.dataset.view === 'political' ? '/travel-guide/territories' : '/travel-guide';
+    link.setAttribute('href', path + (query ? '?' + query : ''));
+    if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
 }
 
 export function setupMapArtwork(page) {
@@ -54,7 +77,7 @@ export function setupMapArtwork(page) {
         return;
       }
       ready.add(mode);
-      reveal(mode);
+      if (mode === (requested === 'political' ? 'transit' : requested)) reveal(requested);
     }
     if (image.complete && image.naturalWidth) prepare();
     else image.addEventListener('load', prepare, { once: true, signal: controller.signal });
@@ -64,7 +87,7 @@ export function setupMapArtwork(page) {
     layers,
     show(mode) {
       requested = mode;
-      if (mode === 'home' || ready.has(mode)) reveal(mode);
+      if (mode === 'home' || ready.has(mode === 'political' ? 'transit' : mode)) reveal(mode);
     },
     dispose() { controller.abort(); },
   };
@@ -74,12 +97,12 @@ export function setupDirections(page, artwork) {
   const sheet = page.querySelector('.trip-sheet'), body = sheet.querySelector('#trip-body');
   const handle = sheet.querySelector('.sheet-handle'), result = sheet.querySelector('.trip-result');
   const key = page.querySelector('.network-key');
-  const controls = [...page.querySelectorAll('[data-mode]')];
   const mapButtons = page.querySelectorAll('.hotspot, .guide-background');
   const pickers = Object.fromEntries([...sheet.querySelectorAll('[data-picker]')].map(button => [button.dataset.picker, button]));
   const lists = Object.fromEntries(Object.keys(pickers).map(k => [k, sheet.querySelector('#choices-' + k)]));
   const params = new URLSearchParams(location.search);
-  let mode = params.get('mode') === 'transit' ? 'transit' : 'road';
+  const mode = params.get('mode') === 'transit' ? 'transit' : 'road';
+  syncMapLinks(page, mode);
   const selected = Object.fromEntries(Object.keys(pickers).map(k => [k, ids.has(params.get(k)) ? params.get(k) : '']));
   const extra = new Set((params.get('closed') || '').split(',').filter(id => !postedClosures.has(id) && roads.some(edge => edge.id === id)));
   const controller = new AbortController();
@@ -94,11 +117,11 @@ export function setupDirections(page, artwork) {
       else url.searchParams.delete(k);
     }
     history.replaceState(history.state, '', url);
+    syncMapLinks(page, mode);
   }
   function draw() {
     const { from, to } = selected;
     const route = from && to ? planTrip(from, to, mode, now.minute, extra) : null;
-    for (const button of controls) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
     key.hidden = mode !== 'transit';
     const overlay = artwork.layers[mode].querySelector('.route-overlay');
     const map = mapOverlay(mode, from, to, route?.legs, extra);
@@ -175,13 +198,9 @@ export function setupDirections(page, artwork) {
     for (const k of Object.keys(pickers)) syncField(k);
     save(); draw();
     if (restoreFocus) restoreFocus();
-    else controls.find(button => button.dataset.mode === mode).focus({ preventScroll: true });
+    else page.querySelector('.map-modes [aria-current]').focus({ preventScroll: true });
     restoreFocus = null;
   }
-  for (const button of controls) on(button, 'click', () => {
-    mode = button.dataset.mode;
-    save(); draw();
-  });
   let dragStart, skipHandleClick = false;
   function resetDrag() {
     dragStart = null;
