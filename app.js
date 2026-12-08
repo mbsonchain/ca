@@ -16,7 +16,8 @@ function render({ focus = false } = {}) {
   cleanup = () => {};
   const path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
   const home = path === '/';
-  const atlas = home || path === '/travel-guide' ? mountAtlas(main, home) : null;
+  const territories = path === '/travel-guide/territories';
+  const atlas = home || territories || path === '/travel-guide' ? mountAtlas(main, home, territories) : null;
   document.body.classList.toggle('fixed-map-page', Boolean(atlas));
   if (atlas && !artwork) artwork = setupMapArtwork(atlas);
   if (!atlas && artwork) { artwork.dispose(); artwork = null; }
@@ -33,7 +34,8 @@ function render({ focus = false } = {}) {
     cleanup = () => { stopClock(); clock.remove(); };
   } else if (atlas) {
     section = 'guide';
-    document.title = 'Travel guide — CONAMORE';
+    document.title = (territories ? 'Territories' : 'Travel guide') + ' — CONAMORE';
+    if (territories) atlas.querySelector('.territory-key').open = window.matchMedia('(min-width: 980px) and (min-height: 650px)').matches;
     const cleanLabels = setupMapLabels(atlas);
     const directions = setupDirections(atlas, artwork);
     const cleanCards = setupCards(main, button => {

@@ -5,6 +5,13 @@ import { places } from '../places.js';
 
 const findRoute = (from, to, closed) => planTrip(from, to, 'road', 360, closed).legs ?? null;
 
+test('the northern island road is shorter than the road from Freetown to Goldpoint', () => {
+  for (const [from, to, minutes] of [['freeport', 'freetown', 135], ['freetown', 'goldpoint', 235]]) {
+    assert.equal(planTrip(from, to, 'road', 360).driving, minutes);
+    assert.equal(planTrip(to, from, 'road', 360).driving, minutes);
+  }
+});
+
 test('the renamed towns and every regional link resolve on the revised atlas', () => {
   const expected = { goldpoint:[886,814], greenpoint:[947,946], sfida:[821,973], orangepoint:[957,1076], amoretown:[46,501], flowertown:[245,929] };
   for (const [slug, point] of Object.entries(expected)) {

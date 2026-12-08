@@ -8,8 +8,8 @@ export const lines = [
   rail('amoreport', 'us-city', '168,498 178,503 194,510 203,538 204,558 193,580 180,606'),
   rail('us-city', 'flowertown', '180,606 195,635 222,654 242,688 246,723 257,758 256,794 266,829 269,862 258,898 245,929'),
   rail('flowertown', 'hollywood', '245,929 262,958 277,972 294,1000 303,1036 321,1060 333,1071 337,1110 351,1143 350,1174 361,1202 355,1224'),
-  rail('hollywood', 'santamore', '355,1224 373,1244 397,1255 421,1261 444,1281 460,1302 481,1315 516,1328 549,1333 577,1326 600,1325 628,1314 650,1314 665,1310'),
-  rail('santamore', 'formal-city', '665,1310 658,1295 667,1268 667,1231 660,1201 647,1180 644,1159 632,1137 630,1114 628,1084'),
+  rail('hollywood', 'santamore', '355,1224 373,1244 397,1255 421,1261 444,1281 460,1302 481,1315 516,1328 549,1333 577,1326 600,1325 628,1314 650,1314 665,1310', 'in-progress'),
+  rail('santamore', 'formal-city', '665,1310 658,1295 667,1268 667,1231 660,1201 647,1180 644,1159 632,1137 630,1114 628,1084', 'in-progress'),
   rail('freeport', 'freetown', '727,601 734,612 740,626 742,640 746,653 752,667 753,677 750,688 745,698 738,707'),
   rail('formal-city', 'hollywood', '628,1084 594,1095 565,1106 538,1105 513,1113 489,1132 463,1138 436,1158 414,1168 392,1186 373,1198 355,1224', 'in-progress'),
   rail('formal-city', 'sfida', '628,1084 640,1073 653,1061 666,1052 680,1045 693,1038 705,1029 718,1018 730,1008 742,1002 756,999 770,996 784,990 796,984 809,978 821,973', 'in-progress'),
@@ -29,15 +29,19 @@ for (const edge of lines.filter(edge => edge.status === 'running')) {
 export const dayMinutes = 24 * 60;
 const stationDwell = 8;
 
-// Terminal departures repeat on the Pacific clock. Ride times are in-world estimates.
+// The departure lists are local terminal times, forward then reverse. Services repeat daily.
 const services = [
-  { stops: ['amoreport', 'us-city', 'flowertown', 'hollywood'], rides: [130, 230, 270], first: [330, 345], last: [1290, 1305], every: 60 },
-  { stops: ['hollywood', 'santamore', 'formal-city'], rides: [245, 200], first: [365, 355], last: [1325, 1315], every: 60 },
-  { stops: ['freeport', 'freetown'], rides: [150], first: [360, 390], last: [1320, 1350], every: 120 },
-  { stops: ['camporella', 'freeport'], rides: [315], first: [360, 410], last: [1170, 1220], every: 90 },
-  { stops: ['freetown', 'clifftown'], rides: [165], first: [345, 370], last: [1335, 1360], every: 45 },
-  { stops: ['freetown', 'sfida'], rides: [270], first: [380, 420], last: [1260, 1300], every: 80 },
-  { stops: ['goldpoint', 'greenpoint'], rides: [120], first: [390, 415], last: [1290, 1315], every: 45 },
+  { stops: ['amoreport', 'us-city', 'flowertown', 'hollywood'], rides: [120, 310, 365],
+    starts: [['05:30', '09:30', '13:30', '17:30', '21:30'], ['05:45', '09:45', '13:45', '17:45', '21:45']] },
+  { stops: ['freeport', 'freetown'], rides: [90],
+    starts: [['06:20', '08:20', '10:20', '12:20', '14:20', '16:20', '18:20', '20:20', '22:20'],
+      ['06:30', '08:30', '10:30', '12:30', '14:30', '16:30', '18:30', '20:30', '22:30']] },
+  { stops: ['camporella', 'freeport'], rides: [780], starts: [['19:00'], ['19:00']] },
+  { stops: ['freetown', 'clifftown'], rides: [270],
+    starts: [['05:45', '11:45', '17:45'], ['06:10', '12:10', '18:10']] },
+  { stops: ['freetown', 'sfida'], rides: [510], starts: [['06:20', '15:20'], ['07:00', '16:00']] },
+  { stops: ['goldpoint', 'greenpoint'], rides: [210],
+    starts: [['06:30', '10:30', '14:30', '18:30'], ['06:55', '10:55', '14:55', '18:55']] },
 ];
 
 const departures = new Map();
@@ -51,7 +55,10 @@ for (const [service, definition] of services.entries()) {
     const stops = [...definition.stops];
     const rides = [...definition.rides];
     if (direction) { stops.reverse(); rides.reverse(); }
-    for (let start = definition.first[direction]; start <= definition.last[direction]; start += definition.every) {
+    for (const clock of definition.starts[direction]) {
+      const [hours, minutes] = clock.split(':').map(Number);
+      const start = hours * 60 + minutes;
+      const terminusArrival = start + rides.reduce((sum, ride) => sum + ride, 0) + (rides.length - 1) * stationDwell;
       let departure = start;
       for (const [i, minutes] of rides.entries()) {
         const from = stops[i], to = stops[i + 1];
@@ -60,7 +67,7 @@ for (const [service, definition] of services.entries()) {
         const day = Math.floor(departure / dayMinutes);
         const boardTime = departure % dayMinutes;
         const trip = { from, to, edge: links.get(key), departure: boardTime, arrival: boardTime + minutes,
-          terminus: stops.at(-1), runKey: [service, direction, start].join('-'), originDay: -day };
+          terminus: stops.at(-1), terminusArrival: terminusArrival - day * dayMinutes, runKey: [service, direction, start].join('-'), originDay: -day };
         append(departures, key, trip);
         append(stations, from, trip);
         departure += minutes + stationDwell;
@@ -73,17 +80,24 @@ for (const events of [...departures.values(), ...stations.values()]) events.sort
 function occurrence(trip, day) {
   const offset = day * dayMinutes;
   return { from: trip.from, to: trip.to, edge: trip.edge, terminus: trip.terminus,
-    departure: trip.departure + offset, arrival: trip.arrival + offset,
+    departure: trip.departure + offset, arrival: trip.arrival + offset, terminusArrival: trip.terminusArrival + offset,
     run: trip.runKey + '@' + (day + trip.originDay) };
 }
 
-export function nextTrip(from, to, at, allowLaterDays = false) {
-  const trips = departures.get(from + '/' + to);
+function nextOccurrence(trips, at, allowLaterDays) {
   if (!trips?.length || (!allowLaterDays && at >= dayMinutes)) return;
   const day = Math.floor(at / dayMinutes);
   const next = trips.find(trip => trip.departure >= at % dayMinutes);
   if (next) return occurrence(next, day);
   if (allowLaterDays) return occurrence(trips[0], day + 1);
+}
+
+export function nextTrip(from, to, at, allowLaterDays = false) {
+  return nextOccurrence(departures.get(from + '/' + to), at, allowLaterDays);
+}
+
+export function nextStationDeparture(slug, at) {
+  return nextOccurrence(stations.get(slug), at, true);
 }
 
 export function stationDepartures(slug, at) {

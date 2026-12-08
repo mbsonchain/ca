@@ -2,13 +2,13 @@ import { names, planTrip, roads, towns } from './routes.js';
 import { postedClosures } from './road-network.js';
 import { serviceTime } from './transit.js';
 import { mapOverlay, routeResult, stationInfo, updateMarkup } from './directions-view.js';
-import { escape } from './town-page.js';
+import { directionName } from './town-page.js';
 
 const ordered = [...towns].sort((a, b) => a.name.localeCompare(b.name));
 const ids = new Set(towns.map(town => town.slug));
 const prompts = { from: 'choose starting point', to: 'where to?' };
 const options = ordered.map((town, index) =>
-  `<li role="option" aria-selected="false" data-town="${town.slug}" data-index="${index}">${escape(town.name)}</li>`).join('');
+  `<li role="option" aria-selected="false" data-town="${town.slug}" data-index="${index}">${directionName(town.name)}</li>`).join('');
 
 function field(key) {
   return `<div class="trip-field" data-field="${key}"><span class="field-dot" aria-hidden="true"></span>
@@ -104,7 +104,7 @@ export function setupDirections(page, artwork) {
     const map = mapOverlay(mode, from, to, route?.legs, extra);
     if (overlay._rendered !== map) { overlay.innerHTML = map; overlay._rendered = map; }
     artwork.show(mode);
-    handle.querySelector('span').textContent = body.hidden ? [names.get(from), names.get(to)].filter(Boolean).join(' → ') || 'Directions' : 'Directions';
+    handle.querySelector('span').innerHTML = body.hidden ? [names.get(from), names.get(to)].filter(Boolean).map(directionName).join(' → ') || 'Directions' : 'Directions';
     if (!sheet.hidden) updateMarkup(result, routeResult(from, to, mode, route, now, extra));
   }
   function closeChoices() {
@@ -135,7 +135,7 @@ export function setupDirections(page, artwork) {
   }
   function syncField(k) {
     const text = names.get(selected[k]) || prompts[k];
-    pickers[k].querySelector('.picker-value').textContent = text;
+    pickers[k].querySelector('.picker-value').innerHTML = directionName(text);
     pickers[k].setAttribute('aria-label', selected[k] ? prompts[k] + ', ' + text : prompts[k]);
     for (const row of lists[k].children) row.setAttribute('aria-selected', String(row.dataset.town === selected[k]));
     sheet.querySelector('[data-clear="' + k + '"]').hidden = !selected[k];

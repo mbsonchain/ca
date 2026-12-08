@@ -61,6 +61,34 @@ main:focus { outline: 0; }
   .side-flower--four { width: clamp(96px, 11.5vw, 166px); left: 63%; top: 71%; }
 }
 .map-layer { position: absolute; inset: 0; }
+.territory-preview .map-layer { isolation: isolate; }
+.territory-preview .map-layer::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: url('/assets/conamore-territories.svg') center / 100% 100% no-repeat;
+}
+.territory-preview .route-overlay { z-index: 1; }
+.territory-key {
+  position: absolute; z-index: 16; top: var(--atlas-control-top); right: var(--atlas-control-left);
+  max-height: calc(100% - 12px); overflow-y: auto; overscroll-behavior: contain;
+  max-width: calc(100vw - 28px); background: white; border: 1px solid #c6c4c2; border-radius: 20px;
+}
+.territory-key summary { padding: 9px 15px; min-height: 38px; cursor: pointer; text-transform: lowercase; }
+.territory-key[open] { border-radius: 16px; }
+.territory-key[open] summary { border-bottom: 1px solid #e8e5e3; }
+.territory-key ul { list-style: none; padding: 7px 16px 3px; margin: 0; }
+.territory-key li { display: grid; grid-template-columns: 13px 1fr; column-gap: 8px; align-items: center; padding: 3px 0; }
+.territory-key li::before { content: ''; height: 3px; background: var(--territory-ink); }
+.territory-key small { grid-column: 2; color: #5a5554; font-size: 11px; }
+.territory-key a { display: block; padding: 6px 16px 11px; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .territory-preview .map-tools { left: var(--atlas-control-left); transform: none; }
+  .territory-key[open] { box-shadow: 0 3px 16px #2222; }
+  .territory-preview:has(.trip-sheet:not([hidden])) .territory-key { display: none; }
+}
+@media (max-width: 350px) {
+  .territory-preview .map-modes button { padding-inline: 8px; }
+  .territory-key summary { padding-inline: 9px; }
+}
 .map-image { width: 100%; height: 100%; object-fit: fill; pointer-events: auto; }
 [data-artwork="home"] .route-overlay,
 .atlas-page:not([data-artwork="home"]) .home-dots { display: none; }
@@ -181,6 +209,7 @@ body:has(.atlas-page), body:has(.detail) { --footer-height: calc(46px + var(--fo
 :root { --atlas-control-left: clamp(14px, 2.3vw, 32px); --atlas-control-top: 4px; --atlas-control-height: 40px; }
 .map-tools { position: absolute; z-index: 15; left: var(--atlas-control-left); top: var(--atlas-control-top); }
 .map-tools, .trip-sheet, :is(.map-tools, .trip-sheet) button { text-transform: lowercase; }
+.place-initials { text-transform: none; }
 .map-modes { display: inline-flex; align-items: center; min-height: var(--atlas-control-height); padding: 3px; border: 1px solid #c6c4c2; border-radius: 24px; background: white; }
 .map-modes button { min-height: 32px; padding: 0 14px; border-radius: 20px; line-height: 1; }
 .map-modes button[aria-pressed='true'] { background: var(--ink); color: white; }

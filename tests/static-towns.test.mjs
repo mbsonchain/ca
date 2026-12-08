@@ -10,6 +10,11 @@ test('towns and both interview URLs are static documents, and only home shows th
   execFileSync(process.execPath, ['scripts/build.mjs']);
   const read = path => readFile('dist/' + path + '.html', 'utf8');
   const home = await read('index'), guide = await read('travel-guide');
+  const territories = await read('travel-guide/territories');
+  assert.match(territories, /class="atlas-page guide-page territory-preview"/);
+  assert.match(territories, /class="territory-key"/);
+  assert.match(territories, /Island Formal/);
+  assert.doesNotMatch(guide + home, /territory-preview|territory-key/);
   assert.match(home, /class="site-countdown"/);
   for (const html of [home, guide]) {
     assert.match(html, /class="map-canvas"/);

@@ -9,8 +9,8 @@ for (const [id, name] of Object.entries({
   'east-fork': 'East desert fork', 'west-fork': 'West desert fork',
 })) names.set(id, name);
 
-export const roads = segments.map(([from, to, mode, variant, geometry, minutes]) => ({
-  from, to, mode, variant, geometry, minutes,
+export const roads = segments.map(([from, to, mode, variant, geometry, minutes, miles]) => ({
+  from, to, mode, variant, geometry, minutes, miles,
   id: [from, to, variant.toLowerCase().replaceAll(' ', '-')].filter(Boolean).join('~'),
 }));
 const networks = new Map();
@@ -26,10 +26,9 @@ for (const [mode, edges] of [['road', roads], ['transit', lines.filter(edge => e
 }
 
 // Earliest arrival is monotonic on both roads and the fixed daily services.
-// With no clock, the same search checks whether a connection exists at all.
 function search(graph, from, to, at, closed) {
   const pending = new Set(graph.keys());
-  const times = new Map([[from, at ?? 0]]);
+  const times = new Map([[from, at]]);
   const previous = new Map();
   while (pending.size) {
     let node, earliest = Infinity;
@@ -51,11 +50,10 @@ function search(graph, from, to, at, closed) {
       const { edge, to: next } = connection;
       if (!pending.has(next) || (edge.mode !== 'train' && closed.has(edge.id))) continue;
       let leg;
-      if (at === null || edge.mode === 'road') {
-        leg = { ...connection, departure: earliest, arrival: earliest + (edge.minutes ?? 1) };
+      if (edge.mode === 'road') {
+        leg = { ...connection, departure: earliest, arrival: earliest + edge.minutes };
       } else {
-        // Start today. A trip already under way may need a connection on a later day.
-        const trip = nextTrip(node, next, earliest, node !== from);
+        const trip = nextTrip(node, next, earliest, true);
         if (!trip) continue;
         leg = { ...trip, edge };
       }
@@ -74,19 +72,22 @@ export function planTrip(from, to, mode, minute, extraClosed = []) {
   if (!graph.has(from) || !graph.has(to)) return { status: 'unconnected' };
   const closed = new Set([...postedClosures.keys(), ...extraClosed]);
   const legs = search(graph, from, to, minute, closed);
-  if (!legs) return { status: search(graph, from, to, null, closed) ? 'finished' : 'unconnected' };
+  if (!legs) return { status: 'unconnected' };
   let driving = 0, riding = 0, waiting = 0, time = minute;
   let lastRun;
+  let drivingMiles = 0;
   for (const leg of legs) {
     const dwell = leg.departure - time;
     if (leg.run && leg.run === lastRun) riding += dwell;
     else waiting += dwell;
-    if (leg.edge.mode === 'road') driving += leg.arrival - leg.departure;
-    else riding += leg.arrival - leg.departure;
+    if (leg.edge.mode === 'road') {
+      driving += leg.arrival - leg.departure;
+      drivingMiles = drivingMiles !== null && Number.isFinite(leg.edge.miles) ? drivingMiles + leg.edge.miles : null;
+    } else riding += leg.arrival - leg.departure;
     time = leg.arrival;
     lastRun = leg.run;
   }
-  return { status: 'ok', legs, driving, riding, waiting, arrival: time, total: time - minute };
+  return { status: 'ok', legs, driving, drivingMiles, riding, waiting, arrival: time, total: time - minute };
 }
 
 

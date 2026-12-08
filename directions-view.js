@@ -1,9 +1,9 @@
 import { names, roads, towns, itinerary } from './routes.js';
 import { postedClosures } from './road-network.js';
-import { lines, stationDepartures, clockTime, duration, dayMinutes } from './transit.js';
-import { bySlug, escape } from './town-page.js';
+import { lines, stationDepartures, nextStationDeparture, clockTime, duration } from './transit.js';
+import { bySlug, directionName } from './town-page.js';
 
-const title = slug => escape(names.get(slug));
+const title = slug => directionName(names.get(slug));
 const label = mode => ({ road: 'Drive', train: 'Train', ferry: 'Ferry' })[mode];
 const construction = lines.filter(edge => edge.status === 'in-progress');
 const pair = (a, b, from, to) => (a === from && b === to) || (a === to && b === from);
@@ -16,16 +16,16 @@ function destination(trip) {
 
 export function stationInfo(slug, now) {
   const upcoming = stationDepartures(slug, now.minute);
-  const next = upcoming[0];
+  const next = upcoming[0] ?? nextStationDeparture(slug, now.minute);
   let board = '';
   if (hasStation(slug)) {
     const groups = new Map();
     for (const trip of upcoming) {
-      const heading = label(trip.edge.mode) + ' to ' + destination(trip);
+      const heading = label(trip.edge.mode) + ' to ' + destination(trip) + ' · ' + duration(trip.terminusArrival - trip.departure);
       if (!groups.has(heading)) groups.set(heading, []);
       groups.get(heading).push(clockTime(trip.departure));
     }
-    const summary = next ? `Next ${next.edge.mode} · ${clockTime(next.departure)} to ${destination(next)}` : 'Service finished for today.';
+    const summary = `Next ${next.edge.mode} · ${clockTime(next.departure)} to ${destination(next)} · arrives ${clockTime(next.terminusArrival)}`;
     board = `<details class="departures" data-keep="departures"><summary>Today’s departures</summary>
       <p class="service-day">${now.day} · Pacific time</p>
       ${[...groups].map(([heading, times]) => `<p class="departure-group"><strong>${heading}</strong><br>${times.join(' · ')}</p>`).join('') || '<p>Service finished for today.</p>'}
@@ -61,25 +61,23 @@ export function routeResult(from, to, mode, route, now, extra) {
     const steps = itinerary(route.legs);
     const next = steps.find(step => step.mode !== 'road');
     const parts = [];
-    if (route.driving) parts.push(duration(route.driving) + ' driving');
+    if (route.driving) {
+      const mileage = route.drivingMiles == null ? '' : ` (~${route.drivingMiles.toLocaleString('en-US')} road mi)`;
+      parts.push(duration(route.driving) + ' driving' + mileage);
+    }
     if (route.riding) parts.push(duration(route.riding) + (mode === 'road' ? ' on the ferry' : ' on board'));
     if (route.waiting) parts.push(duration(route.waiting) + ' waiting');
-    const boarding = next && (next.departure < dayMinutes ? 'at ' + clockTime(next.departure)
-      : 'on day ' + (1 + Math.floor(next.departure / dayMinutes)));
     const list = steps.map(step => {
       const stops = step.stops.filter(id => bySlug.has(id));
       const places = stops.map(title).join(' → ');
-      const timing = step.departure < dayMinutes
-        ? clockTime(step.departure) + ' – ' + clockTime(step.arrival)
-        : 'Day ' + (1 + Math.floor(step.departure / dayMinutes)) + ' · ' + duration(step.arrival - step.departure);
+      const timing = clockTime(step.departure) + ' – ' + clockTime(step.arrival);
       return `<li><strong>${label(step.mode)}</strong> ${places}<small>${timing}</small></li>`;
     }).join('');
     content = `<div class="journey-time"><strong>${duration(route.total)}</strong><span>Arrive ${clockTime(route.arrival)} PT</span></div>
       <p>${parts.join(' · ')}</p>
-      ${next ? `<p class="next-boarding">${label(next.mode)} from ${title(next.stops[0])} ${boarding}</p>` : ''}
+      ${next ? `<p class="next-boarding">${label(next.mode)} from ${title(next.stops[0])} at ${clockTime(next.departure)}</p>` : ''}
       <details data-keep="steps"><summary>Trip details</summary><ol class="journey-steps">${list}</ol></details>`;
   } else if (route?.status === 'here') content = '<p>You’re already at your destination.</p>';
-  else if (route?.status === 'finished') content = '<p>Service has finished for today.</p>';
   else if (route?.status === 'unconnected') {
     content = mode === 'transit' ? '<p>No rail or ferry connection between these towns. Try Road.</p>' : '<p>No open road or ferry route between these towns.</p>';
   }

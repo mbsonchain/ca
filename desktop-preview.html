@@ -20,7 +20,7 @@
   <main class="preview"><div class="frame"><iframe src="/travel-guide" title="Interactive desktop travel guide with flowers"></iframe></div></main>
   <script>
     const page = new URLSearchParams(location.search).get('page');
-    if (['visit-conamore', 'visit-conamore/conamore-is-a-place', 'travel-guide'].includes(page)) {
+    if (['visit-conamore', 'visit-conamore/conamore-is-a-place', 'travel-guide', 'travel-guide/territories'].includes(page)) {
       document.querySelector('iframe').src = `/${page}`;
       document.querySelector('iframe').title = `CONAMORE ${page} at desktop size`;
       document.querySelector('header a').href = `/${page}`;
