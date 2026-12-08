@@ -22,7 +22,7 @@ function field(key) {
 export function directionsControls() {
   return `<div class="map-tools"><div class="map-modes" role="group" aria-label="Travel mode">
     <button type="button" data-mode="road" aria-pressed="true">Road</button>
-    <button type="button" data-mode="transit" aria-pressed="false">Rail &amp; ferry</button>
+    <button type="button" data-mode="transit" aria-pressed="false">transit</button>
     </div><div class="network-key" hidden><span>Train</span><span>Ferry</span><span>In progress</span></div></div>
     <section class="trip-sheet" aria-label="Directions" hidden>
       <div class="sheet-bar"><button type="button" class="sheet-handle" aria-expanded="true" aria-controls="trip-body"><span>Directions</span><i aria-hidden="true"></i></button>
