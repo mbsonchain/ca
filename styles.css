@@ -51,7 +51,8 @@ main:focus { outline: 0; }
   .flower-side--left { grid-column: 1; }
   .flower-side--right { grid-column: 3; }
   .side-flower { position: absolute; display: block; max-width: 60%; transform: translate(-50%, -50%); user-select: none; }
-  .side-flower img { width: 100%; filter: url(#flower-soft-ink); }
+  .side-flower picture { display: block; }
+  .side-flower img { width: 100%; height: auto; aspect-ratio: 1; }
   a.side-flower { pointer-events: auto; }
   a.side-flower:hover { opacity: .8; }
   a.side-flower:focus-visible { outline-color: var(--pink); }
@@ -254,6 +255,12 @@ body:has(.trip-sheet:not([hidden])) .site-footer { display: none; }
 .station-info .station-next { font-size: 10px; line-height: 1.35; }
 .station-info .departure-group { margin: 5px 0; line-height: 1.45; }
 .station-info .service-day { font-size: 10px; }
+@media (min-width: 900px) {
+  .map-tools, .site-countdown { left: 50%; transform: translateX(-50%); }
+  .map-tools { display: grid; justify-items: center; }
+  .map-modes { white-space: nowrap; }
+  .network-key { position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); }
+}
 @media (max-width: 760px) and (min-height: 501px) {
   :root { --atlas-control-top: 0px; }
   .atlas-page { --atlas-top-gap: 84px; }
@@ -272,3 +279,4 @@ body:has(.trip-sheet:not([hidden])) .site-footer { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) { .trip-sheet:not([hidden]) { animation: none; } }
+
