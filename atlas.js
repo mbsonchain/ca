@@ -15,7 +15,7 @@ function flowers() {
   const flower = position => {
     const image = '<picture><source media="(min-width: 900px)" srcset="/assets/formal-primary-paper-flower.svg" width="1600" height="1600"><img src="/assets/conamore-flower.png" width="583" height="618" alt="" draggable="false"></picture>';
     const className = `side-flower side-flower--${position}`;
-    return `<a class="${className}" href="/visit-conamore" aria-label="Visit CONAMORE">${image}</a>`;
+    return `<a class="${className}" data-flower="${position}" href="/visit-conamore" aria-label="Visit CONAMORE">${image}</a>`;
   };
   return `<div class="side-flowers guide-flowers">
     <div class="flower-side flower-side--left">${flower('one')}${flower('two')}</div>

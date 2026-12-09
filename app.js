@@ -80,8 +80,12 @@ document.addEventListener('click', event => {
   event.preventDefault();
   if (link.matches('.map-modes [aria-current="page"]')) return;
   const mapView = link.dataset.view;
+  const flower = link.dataset.flower;
   navigate(url.pathname + url.search);
-  if (mapView) main.querySelector('.map-modes [aria-current]')?.focus({ preventScroll: true });
+  if (mapView) {
+    const control = flower ? `[data-flower="${flower}"]` : '.map-modes [aria-current]';
+    main.querySelector(control)?.focus({ preventScroll: true });
+  }
 });
 window.addEventListener('popstate', () => {
   render({ focus: true });
@@ -90,3 +94,4 @@ window.addEventListener('popstate', () => {
 history.scrollRestoration = 'manual';
 lockMapGestures(document);
 render();
+

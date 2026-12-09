@@ -38,7 +38,7 @@ export function directionsControls() {
 }
 
 // Carry the current trip across map views so returning to directions restores its stops.
-function syncMapLinks(page, view) {
+function syncMapLinks(page, view, desktop) {
   for (const link of page.querySelectorAll('.map-modes a')) {
     const params = new URLSearchParams(location.search);
     if (link.dataset.view === 'transit') params.set('mode', 'transit');
@@ -47,6 +47,22 @@ function syncMapLinks(page, view) {
     link.setAttribute('href', '/travel-guide' + (query ? '?' + query : ''));
     if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
+  }
+  const nextView = view === 'transit' ? 'road' : 'transit';
+  const nextLink = page.querySelector(`.map-modes [data-view="${nextView}"]`);
+  for (const flower of page.querySelectorAll('.side-flower')) {
+    if (desktop) {
+      const label = `Switch to ${nextView === 'road' ? 'driving' : 'transit'} map`;
+      flower.setAttribute('href', nextLink.getAttribute('href'));
+      flower.dataset.view = nextView;
+      flower.setAttribute('aria-label', label);
+      flower.setAttribute('title', label);
+    } else {
+      flower.setAttribute('href', '/visit-conamore');
+      delete flower.dataset.view;
+      flower.setAttribute('aria-label', 'Visit CONAMORE');
+      flower.removeAttribute('title');
+    }
   }
 }
 
@@ -98,11 +114,21 @@ export function setupDirections(page, artwork) {
   const lists = Object.fromEntries(Object.keys(pickers).map(k => [k, sheet.querySelector('#choices-' + k)]));
   const params = new URLSearchParams(location.search);
   const mode = params.get('mode') === 'transit' ? 'transit' : 'road';
-  syncMapLinks(page, mode);
+  const desktopLayout = matchMedia('(min-width: 900px)');
+  syncMapLinks(page, mode, desktopLayout.matches);
   const selected = Object.fromEntries(Object.keys(pickers).map(k => [k, ids.has(params.get(k)) ? params.get(k) : '']));
   const extra = new Set((params.get('closed') || '').split(',').filter(id => !postedClosures.has(id) && roads.some(edge => edge.id === id)));
   const controller = new AbortController();
   const on = (el, type, callback) => el.addEventListener(type, callback, { signal: controller.signal });
+  on(desktopLayout, 'change', () => {
+    const active = document.activeElement;
+    syncMapLinks(page, mode, desktopLayout.matches);
+    if (desktopLayout.matches && active?.matches('.map-modes a')) {
+      page.querySelector('.side-flower')?.focus({ preventScroll: true });
+    } else if (!desktopLayout.matches && active?.matches('.side-flower')) {
+      page.querySelector('.map-modes [aria-current]')?.focus({ preventScroll: true });
+    }
+  });
   let listKey = '', highlight = -1, restoreFocus, timer;
   let now = serviceTime();
 
@@ -113,7 +139,7 @@ export function setupDirections(page, artwork) {
       else url.searchParams.delete(k);
     }
     history.replaceState(history.state, '', url);
-    syncMapLinks(page, mode);
+    syncMapLinks(page, mode, desktopLayout.matches);
   }
   function draw() {
     const { from, to } = selected;
@@ -194,7 +220,7 @@ export function setupDirections(page, artwork) {
     for (const k of Object.keys(pickers)) syncField(k);
     save(); draw();
     if (restoreFocus) restoreFocus();
-    else page.querySelector('.map-modes [aria-current]').focus({ preventScroll: true });
+    else page.querySelector(desktopLayout.matches ? '.side-flower' : '.map-modes [aria-current]').focus({ preventScroll: true });
     restoreFocus = null;
   }
   let dragStart, skipHandleClick = false;
@@ -283,3 +309,4 @@ export function setupDirections(page, artwork) {
     dispose() { clearTimeout(timer); controller.abort(); },
   };
 }
+

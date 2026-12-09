@@ -257,9 +257,8 @@ body:has(.trip-sheet:not([hidden])) .site-footer { display: none; }
 .station-info .service-day { font-size: 10px; }
 @media (min-width: 900px) {
   .map-tools, .site-countdown { left: 50%; transform: translateX(-50%); }
-  .map-tools { display: grid; justify-items: center; }
-  .map-modes { white-space: nowrap; }
-  .network-key { position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); }
+  .map-tools { display: grid; min-height: var(--atlas-control-height); align-items: center; justify-items: center; }
+  .map-modes { display: none; }
 }
 @media (max-width: 760px) and (min-height: 501px) {
   :root { --atlas-control-top: 0px; }
