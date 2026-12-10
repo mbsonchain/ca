@@ -22,6 +22,34 @@ test('Flowertown to Hollywood is direct in both directions and through trains st
   assert.equal(planTrip('amoreport', 'us-city', 'transit', 330, ['amoreport~us-city']).status, 'ok');
 });
 
+test('the bay ferry and the coastal train keep separate schedules, routes and closures', () => {
+  for (const [from, to, sailing, railTime] of [
+    ['amoreport', 'us-city', 420, 330],
+    ['us-city', 'amoreport', 420, 316],
+  ]) {
+    const departures = stationDepartures(from, 0).filter(trip => trip.to === to);
+    const ferries = departures.filter(trip => trip.edge.mode === 'ferry');
+    assert.deepEqual(ferries.map(trip => trip.departure), [180, 420, 660, 900, 1140, 1380]);
+    assert.ok(ferries.every(trip => trip.arrival - trip.departure === 45));
+    assert.equal(departures.filter(trip => trip.edge.mode === 'train').length, 5);
+    const ferry = planTrip(from, to, 'transit', sailing);
+    const train = planTrip(from, to, 'transit', railTime);
+    assert.deepEqual([ferry.legs[0].edge.mode, ferry.total], ['ferry', 45]);
+    assert.deepEqual([train.legs[0].edge.mode, train.total], ['train', 120]);
+    assert.notEqual(ferry.legs[0].edge.id, train.legs[0].edge.id);
+    assert.notEqual(ferry.legs[0].edge.geometry, train.legs[0].edge.geometry);
+    const canceled = [ferry.legs[0].edge.id];
+    assert.equal(planTrip(from, to, 'transit', sailing, canceled).legs[0].edge.mode, 'train');
+    assert.equal(planTrip(from, to, 'road', sailing, canceled).driving, 205);
+    assert.equal(planTrip(from, to, 'road', sailing + 1).legs[0].edge.mode, 'road');
+    assert.equal(planTrip(from, to, 'road', sailing).legs[0].edge.mode, 'ferry');
+    assert.match(stationInfo(from, { minute: 0, day: 'Thu' }), /Ferry to .*? · 45 min/);
+    const night = nextTrip(from, to, 1439, true, 'ferry');
+    assert.equal(night.departure, 1440 + ferries[0].departure);
+    assert.equal(night.arrival - night.departure, 45);
+  }
+});
+
 test('the island shuttle is the only island train and construction lines have no departures', () => {
   const unfinished = lines.filter(e => e.status === 'in-progress');
   assert.deepEqual(unfinished.map(e => e.id).sort(), ['amoreport~camporella', 'flowertown~formal-city', 'formal-city~hollywood', 'formal-city~sfida', 'hollywood~santamore', 'santamore~formal-city']);
@@ -164,7 +192,12 @@ test('the northern closure detour shows departure and arrival clock times for fe
   assert.equal(route.status, 'ok');
   assert.equal(Math.floor(route.arrival / 1440), 3);
   assert.equal(route.total, route.waiting + route.driving + route.riding);
-  assert.ok(route.legs.filter(l => l.edge.mode === 'ferry').every(l => l.departure >= 1440));
+  const sailings = route.legs.filter(l => l.edge.mode === 'ferry');
+  assert.deepEqual(sailings.map(l => [l.from, l.departure, l.arrival]), [
+    ['amoreport', 660, 705],
+    ['clifftown', 2 * 1440 + 370, 2 * 1440 + 640],
+    ['freeport', 2 * 1440 + 1140, 3 * 1440 + 480],
+  ]);
   const html = routeResult('amoreport', 'camporella', 'road', route, { day: 'Sun' }, []);
   assert.match(html, /\(\+2 days\)/);
   assert.ok(html.includes('6:10 AM (+2 days)'));
@@ -175,13 +208,14 @@ test('the northern closure detour shows departure and arrival clock times for fe
 test('the transit map draws only the rail and ferry network, its status and town symbols', () => {
   const transit = mapOverlay('transit', '', '', [], []);
   assert.equal((transit.match(/class="network train"/g) || []).length, 4);
-  assert.equal((transit.match(/class="network ferry"/g) || []).length, 4);
+  assert.equal((transit.match(/class="network ferry"/g) || []).length, 5);
   assert.equal((transit.match(/class="network in-progress"/g) || []).length, 6);
   assert.equal((transit.match(/class="transit-town/g) || []).length, 20);
   assert.equal((transit.match(/class="transit-town(?: station)?" r="7"/g) || []).length, 19);
   assert.equal((transit.match(/class="transit-town(?: station)?" r="13"/g) || []).length, 1);
   assert.doesNotMatch(transit, /closed-mark|route-line road/);
   const road = mapOverlay('road', '', '', [], []);
+  assert.match(road, /class="bay-crossing"/);
   assert.match(road, /closed-mark/);
   assert.doesNotMatch(road, /class="network|transit-town/);
 });

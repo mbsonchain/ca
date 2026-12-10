@@ -1,5 +1,5 @@
 import { names, roads, towns, itinerary } from './routes.js';
-import { postedClosures } from './road-network.js';
+import { postedClosures, bayFerryId } from './road-network.js';
 import { lines, stationDepartures, nextStationDeparture, clockTime, duration } from './transit.js';
 import { bySlug, directionName } from './town-page.js';
 
@@ -8,6 +8,8 @@ const label = mode => ({ road: 'Drive', train: 'Train', ferry: 'Ferry' })[mode];
 const construction = lines.filter(edge => edge.status === 'in-progress');
 const pair = (a, b, from, to) => (a === from && b === to) || (a === to && b === from);
 const hasStation = slug => lines.some(edge => edge.status === 'running' && [edge.from, edge.to].includes(slug));
+// The other ferry dashes are printed on the road artwork. Stop these just outside its two marker rings.
+const bayCrossing = lines.find(edge => edge.id === bayFerryId).geometry.split(' ').slice(1, -1).join(' ');
 
 function destination(trip) {
   const via = trip.to === trip.terminus ? '' : ' via ' + title(trip.to);
@@ -87,6 +89,9 @@ export function routeResult(from, to, mode, route, now, extra) {
 
 export function mapOverlay(mode, from, to, legs, extra) {
   const markup = [];
+  if (mode === 'road') {
+    markup.push(`<polyline class="bay-crossing" stroke="white" stroke-width="6" points="${bayCrossing}"/><polyline class="bay-crossing" stroke="#ff0000" stroke-width="3" stroke-dasharray="4 6" points="${bayCrossing}"/>`);
+  }
   if (mode === 'transit') {
     const ink = lines.map(edge => {
       const style = edge.status === 'in-progress' ? edge.status : edge.mode;

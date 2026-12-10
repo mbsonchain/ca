@@ -1,4 +1,4 @@
-import { segments } from './road-network.js';
+import { segments, segmentId } from './road-network.js';
 
 // Rail alignments use the same 1024 × 1536 coordinate system as the painted map.
 const rail = (from, to, geometry, status = 'running') => ({
@@ -15,15 +15,15 @@ export const lines = [
   rail('formal-city', 'sfida', '628,1084 640,1073 653,1061 666,1052 680,1045 693,1038 705,1029 718,1018 730,1008 742,1002 756,999 770,996 784,990 796,984 809,978 821,973', 'in-progress'),
   rail('flowertown', 'formal-city', '245,929 278,946 306,958 332,983 364,1000 390,1028 416,1041 448,1044 477,1058 520,1068 552,1067 588,1080 628,1084', 'in-progress'),
   rail('amoreport', 'camporella', '168,498 170,477 176,458 184,440 193,422 202,402 211,384 221,366 233,350 247,336 263,325 280,316 300,306 320,298 339,290 355,283 371,275 385,266 397,259 407,254 418,252 429,255 441,261 453,270 467,280 481,289 497,298 516,305 536,312 560,319 587,326', 'in-progress'),
-  ...segments.filter(row => row[2] === 'ferry').map(([from, to, mode, , geometry]) => ({
-    id: from + '~' + to, from, to, mode, geometry, status: 'running',
+  ...segments.filter(row => row[2] === 'ferry').map(([from, to, mode, variant, geometry]) => ({
+    id: segmentId(from, to, variant), from, to, mode, geometry, status: 'running',
   })),
 ];
 
 const links = new Map();
 for (const edge of lines.filter(edge => edge.status === 'running')) {
-  links.set(edge.from + '/' + edge.to, edge);
-  links.set(edge.to + '/' + edge.from, edge);
+  links.set(edge.mode + '/' + edge.from + '/' + edge.to, edge);
+  links.set(edge.mode + '/' + edge.to + '/' + edge.from, edge);
 }
 
 export const dayMinutes = 24 * 60;
@@ -31,17 +31,20 @@ const stationDwell = 8;
 
 // The departure lists are local terminal times, forward then reverse. Services repeat daily.
 const services = [
-  { stops: ['amoreport', 'us-city', 'flowertown', 'hollywood'], rides: [120, 310, 365],
+  { mode: 'train', stops: ['amoreport', 'us-city', 'flowertown', 'hollywood'], rides: [120, 310, 365],
     starts: [['05:30', '09:30', '13:30', '17:30', '21:30'], ['05:45', '09:45', '13:45', '17:45', '21:45']] },
-  { stops: ['freeport', 'freetown'], rides: [90],
+  { mode: 'train', stops: ['freeport', 'freetown'], rides: [90],
     starts: [['06:20', '08:20', '10:20', '12:20', '14:20', '16:20', '18:20', '20:20', '22:20'],
       ['06:30', '08:30', '10:30', '12:30', '14:30', '16:30', '18:30', '20:30', '22:30']] },
-  { stops: ['camporella', 'freeport'], rides: [780], starts: [['19:00'], ['19:00']] },
-  { stops: ['freetown', 'clifftown'], rides: [270],
+  { mode: 'ferry', stops: ['camporella', 'freeport'], rides: [780], starts: [['19:00'], ['19:00']] },
+  { mode: 'ferry', stops: ['freetown', 'clifftown'], rides: [270],
     starts: [['05:45', '11:45', '17:45'], ['06:10', '12:10', '18:10']] },
-  { stops: ['freetown', 'sfida'], rides: [510], starts: [['06:20', '15:20'], ['07:00', '16:00']] },
-  { stops: ['goldpoint', 'greenpoint'], rides: [210],
+  { mode: 'ferry', stops: ['freetown', 'sfida'], rides: [510], starts: [['06:20', '15:20'], ['07:00', '16:00']] },
+  { mode: 'ferry', stops: ['goldpoint', 'greenpoint'], rides: [210],
     starts: [['06:30', '10:30', '14:30', '18:30'], ['06:55', '10:55', '14:55', '18:55']] },
+  { mode: 'ferry', stops: ['amoreport', 'us-city'], rides: [45],
+    starts: [['03:00', '07:00', '11:00', '15:00', '19:00', '23:00'],
+      ['03:00', '07:00', '11:00', '15:00', '19:00', '23:00']] },
 ];
 
 const departures = new Map();
@@ -66,9 +69,13 @@ for (const [service, definition] of services.entries()) {
         // Intermediate stops after midnight belong on the next calendar day's board.
         const day = Math.floor(departure / dayMinutes);
         const boardTime = departure % dayMinutes;
-        const trip = { from, to, edge: links.get(key), departure: boardTime, arrival: boardTime + minutes,
+        const serviceKey = definition.mode + '/' + key;
+        const edge = links.get(serviceKey);
+        if (!edge) throw new Error('Missing transit line for ' + serviceKey);
+        const trip = { from, to, edge, departure: boardTime, arrival: boardTime + minutes,
           terminus: stops.at(-1), terminusArrival: terminusArrival - day * dayMinutes, runKey: [service, direction, start].join('-'), originDay: -day };
         append(departures, key, trip);
+        append(departures, serviceKey, trip);
         append(stations, from, trip);
         departure += minutes + stationDwell;
       }
@@ -92,8 +99,10 @@ function nextOccurrence(trips, at, allowLaterDays) {
   if (allowLaterDays) return occurrence(trips[0], day + 1);
 }
 
-export function nextTrip(from, to, at, allowLaterDays = false) {
-  return nextOccurrence(departures.get(from + '/' + to), at, allowLaterDays);
+export function nextTrip(from, to, at, allowLaterDays = false, mode) {
+  // Boards can mix departures. A route must take the service for its actual line.
+  const key = (mode ? mode + '/' : '') + from + '/' + to;
+  return nextOccurrence(departures.get(key), at, allowLaterDays);
 }
 
 export function nextStationDeparture(slug, at) {

@@ -1,5 +1,5 @@
 import { places } from './places.js';
-import { segments, postedClosures } from './road-network.js';
+import { segments, segmentId, postedClosures } from './road-network.js';
 import { lines, nextTrip } from './transit.js';
 
 export const towns = places.filter(place => !place.area);
@@ -11,7 +11,7 @@ for (const [id, name] of Object.entries({
 
 export const roads = segments.map(([from, to, mode, variant, geometry, minutes, miles]) => ({
   from, to, mode, variant, geometry, minutes, miles,
-  id: [from, to, variant.toLowerCase().replaceAll(' ', '-')].filter(Boolean).join('~'),
+  id: segmentId(from, to, variant),
 }));
 const networks = new Map();
 for (const [mode, edges] of [['road', roads], ['transit', lines.filter(edge => edge.status === 'running')]]) {
@@ -53,7 +53,7 @@ function search(graph, from, to, at, closed) {
       if (edge.mode === 'road') {
         leg = { ...connection, departure: earliest, arrival: earliest + edge.minutes };
       } else {
-        const trip = nextTrip(node, next, earliest, true);
+        const trip = nextTrip(node, next, earliest, true, edge.mode);
         if (!trip) continue;
         leg = { ...trip, edge };
       }
