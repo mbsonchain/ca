@@ -27,8 +27,13 @@ const mapViews = [
 export function directionsControls() {
   const tabs = mapViews.map(([id, label, href]) =>
     `<a data-view="${id}" href="${href}"${id === 'road' ? ' aria-current="page"' : ''}>${label}</a>`).join('');
-  const key = '<div class="network-key" hidden><span>Train</span><span>Ferry</span><span>In progress</span></div>';
-  const menu = `<div class="map-tools"><nav class="map-modes" aria-label="Map views">${tabs}</nav>${key}</div>`;
+  const keys = `<div class="network-key road-key">
+      <span><svg aria-hidden="true" width="13" height="10"><path d="M0 5h13" stroke="red" stroke-width="2"/></svg>Road</span>
+      <span><svg aria-hidden="true" width="13" height="10"><path d="M0 5h13" stroke="red" stroke-width="2" stroke-dasharray="3 2"/></svg>Ferry</span>
+      <span><svg class="closed-mark" aria-hidden="true" width="11" height="11" viewBox="-12 -12 24 24"><circle r="10"/><path d="m-4 -4 8 8 m-8 0 8 -8"/></svg>Closure</span>
+    </div>
+    <div class="network-key transit-key"><span>Train</span><span>Ferry</span><span>In progress</span></div>`;
+  const menu = `<div class="map-tools"><nav class="map-modes" aria-label="Map views">${tabs}</nav>${keys}</div>`;
   return menu + `
     <section class="trip-sheet" aria-label="Directions" hidden>
       <div class="sheet-bar"><button type="button" class="sheet-handle" aria-expanded="true" aria-controls="trip-body"><span>Directions</span><i aria-hidden="true"></i></button>
@@ -108,7 +113,6 @@ export function setupMapArtwork(page) {
 export function setupDirections(page, artwork) {
   const sheet = page.querySelector('.trip-sheet'), body = sheet.querySelector('#trip-body');
   const handle = sheet.querySelector('.sheet-handle'), result = sheet.querySelector('.trip-result');
-  const key = page.querySelector('.network-key');
   const mapButtons = page.querySelectorAll('.hotspot, .guide-background');
   const pickers = Object.fromEntries([...sheet.querySelectorAll('[data-picker]')].map(button => [button.dataset.picker, button]));
   const lists = Object.fromEntries(Object.keys(pickers).map(k => [k, sheet.querySelector('#choices-' + k)]));
@@ -144,7 +148,6 @@ export function setupDirections(page, artwork) {
   function draw() {
     const { from, to } = selected;
     const route = from && to ? planTrip(from, to, mode, now.minute, extra) : null;
-    key.hidden = mode !== 'transit';
     const overlay = artwork.layers[mode].querySelector('.route-overlay');
     const map = mapOverlay(mode, from, to, route?.legs, extra);
     if (overlay._rendered !== map) { overlay.innerHTML = map; overlay._rendered = map; }

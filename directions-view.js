@@ -4,8 +4,18 @@ import { lines, stationDepartures, nextStationDeparture, clockTime, duration } f
 import { bySlug, directionName } from './town-page.js';
 
 const title = slug => directionName(names.get(slug));
-const label = mode => ({ road: 'Drive', train: 'Train', ferry: 'Ferry' })[mode];
+const serviceName = step => step.name || 'Drive';
 const construction = lines.filter(edge => edge.status === 'in-progress');
+// These are public planning estimates, never departures. The northern
+// extension has no agreed journey time and remains outside the timetable.
+const targets = new Map([
+  ['flowertown~formal-city', '3 hr 10 min · hourly'],
+  ['formal-city~hollywood', '3 hr 20 min · every 30 min'],
+  ['santamore~formal-city', '2 hr 5 min · hourly'],
+  ['formal-city~sfida', '4 hr 10 min · every 2 hr'],
+  ['hollywood~santamore', '2 hr 15 min · hourly'],
+]);
+const plannedTime = edge => targets.has(edge.id) ? ' · planned ' + targets.get(edge.id) : '';
 const pair = (a, b, from, to) => (a === from && b === to) || (a === to && b === from);
 const hasStation = slug => lines.some(edge => edge.status === 'running' && [edge.from, edge.to].includes(slug));
 // The other ferry dashes are printed on the road artwork. Stop these just outside its two marker rings.
@@ -16,28 +26,56 @@ function destination(trip) {
   return title(trip.terminus) + via;
 }
 
+function departureGroups(upcoming) {
+  const groups = new Map();
+  for (const trip of upcoming) {
+    const heading = trip.name + ' to ' + destination(trip) + ' · ' + duration(trip.terminusArrival - trip.departure);
+    if (!groups.has(heading)) groups.set(heading, []);
+    groups.get(heading).push(trip);
+  }
+  return [...groups].map(([heading, trips]) => {
+    const first = trips[0], last = trips.at(-1);
+    let timing;
+    if (first.frequency) {
+      timing = 'Next ' + clockTime(first.departure) + ' · ' + first.frequency;
+    } else if (first.name === 'Island train' && trips.length > 2) {
+      const extra = first.departure === 70;
+      timing = (extra ? '1:10 AM · ' : '') + clockTime(trips[extra ? 1 : 0].departure)
+        + ' – ' + clockTime(last.departure) + ' · every 30 min';
+    } else if (trips.length > 2 && trips.every((t, i) => t.departure === first.departure + 60 * i)) {
+      timing = clockTime(first.departure) + ' – ' + clockTime(last.departure) + ' · hourly';
+    } else {
+      timing = trips.map(t => clockTime(t.departure)).join(' · ');
+    }
+    return `<p class="departure-group"><strong>${heading}</strong><br>${timing}</p>`;
+  }).join('');
+}
+
+const connections = {
+  amoreport: 'Passenger ferries and regional trains run all night. Vehicles use a separate ferry.',
+  'us-city': 'Passenger ferries and regional trains run all night. Vehicles use a separate ferry.',
+  camporella: 'The overnight ship to Freeport is the only way out of the Northern Territory. It sails at 7:00 PM and docks at 8:00 AM.',
+  freeport: 'Allow 30 minutes between ship and train. The last train from Freetown for the overnight ship leaves at 5:10 PM.',
+  freetown: 'Allow 30 minutes between ship and train. The 1:10 AM train to Freeport meets the late ferry from Sfida.',
+  clifftown: 'The last ferry to Freetown leaves at 6:10 PM and arrives at 10:40 PM.',
+};
+
 export function stationInfo(slug, now) {
   const upcoming = stationDepartures(slug, now.minute);
   const next = upcoming[0] ?? nextStationDeparture(slug, now.minute);
   let board = '';
-  if (hasStation(slug)) {
-    const groups = new Map();
-    for (const trip of upcoming) {
-      const heading = label(trip.edge.mode) + ' to ' + destination(trip) + ' · ' + duration(trip.terminusArrival - trip.departure);
-      if (!groups.has(heading)) groups.set(heading, []);
-      groups.get(heading).push(clockTime(trip.departure));
-    }
-    const summary = `Next ${next.edge.mode} · ${clockTime(next.departure)} to ${destination(next)} · arrives ${clockTime(next.terminusArrival)}`;
+  if (next) {
+    const summary = `Next ${next.name.toLowerCase()} · ${clockTime(next.departure)} to ${destination(next)} · arrives ${clockTime(next.terminusArrival)}`;
     board = `<details class="departures" data-keep="departures"><summary>Today’s departures</summary>
       <p class="service-day">${now.day} · Pacific time</p>
-      ${[...groups].map(([heading, times]) => `<p class="departure-group"><strong>${heading}</strong><br>${times.join(' · ')}</p>`).join('') || '<p>Service finished for today.</p>'}
+      ${departureGroups(upcoming) || '<p>Service finished for today.</p>'}
       </details><p class="station-next">${summary}</p>`;
   }
   const unfinished = construction.filter(line => [line.from, line.to].includes(slug)).map(line =>
-    `<li>Train to ${title(line.from === slug ? line.to : line.from)} · In progress</li>`).join('');
+    `<li>Train to ${title(line.from === slug ? line.to : line.from)} · In progress${plannedTime(line)}</li>`).join('');
   const closures = [...postedClosures.values()].filter(c => c.towns.includes(slug)).map(c =>
     `<li>${c.title} · ${c.note}</li>`).join('');
-  const notices = unfinished + closures;
+  const notices = (connections[slug] ? `<li>${connections[slug]}</li>` : '') + unfinished + closures;
   return board + (notices ? `<details class="station-notices" data-keep="notices"><summary>Travel notices</summary><ul>${notices}</ul></details>` : '');
 }
 
@@ -52,8 +90,9 @@ export function roadNotices(extra) {
 
 export function routeResult(from, to, mode, route, now, extra) {
   let notice = '';
-  if (mode === 'transit' && construction.some(edge => pair(edge.from, edge.to, from, to))) {
-    notice = '<p class="travel-notice">Direct train · In progress</p>';
+  const planned = construction.find(edge => pair(edge.from, edge.to, from, to));
+  if (mode === 'transit' && planned) {
+    notice = `<p class="travel-notice">Direct train · In progress${plannedTime(planned)}</p>`;
   } else if (mode === 'road') {
     const closure = [...postedClosures.values()].find(c => pair(...c.towns, from, to));
     if (closure) notice = `<p class="travel-notice">${closure.note}</p>`;
@@ -73,11 +112,11 @@ export function routeResult(from, to, mode, route, now, extra) {
       const stops = step.stops.filter(id => bySlug.has(id));
       const places = stops.map(title).join(' → ');
       const timing = clockTime(step.departure) + ' – ' + clockTime(step.arrival);
-      return `<li><strong>${label(step.mode)}</strong> ${places}<small>${timing}</small></li>`;
+      return `<li><strong>${serviceName(step)}</strong> ${places}<small>${timing}</small></li>`;
     }).join('');
     content = `<div class="journey-time"><strong>${duration(route.total)}</strong><span>Arrive ${clockTime(route.arrival)} PT</span></div>
       <p>${parts.join(' · ')}</p>
-      ${next ? `<p class="next-boarding">${label(next.mode)} from ${title(next.stops[0])} at ${clockTime(next.departure)}</p>` : ''}
+      ${next ? `<p class="next-boarding">${serviceName(next)} from ${title(next.stops[0])} at ${clockTime(next.departure)}</p>` : ''}
       <details data-keep="steps"><summary>Trip details</summary><ol class="journey-steps">${list}</ol></details>`;
   } else if (route?.status === 'here') content = '<p>You’re already at your destination.</p>';
   else if (route?.status === 'unconnected') {

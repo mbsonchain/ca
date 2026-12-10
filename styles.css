@@ -194,9 +194,11 @@ body:has(.atlas-page), body:has(.detail) { --footer-height: calc(46px + var(--fo
 .map-modes a[aria-current='page'] { background: var(--ink); color: white; }
 .network-key { display: flex; gap: 9px; align-items: center; justify-content: center; padding: 4px 0; width: max-content; background: #fffe; font-size: 10px; }
 .network-key span { display: flex; gap: 3px; align-items: center; }
-.network-key span::before { content: ''; width: 12px; border-top: 2px solid #3e3b72; }
-.network-key span:nth-child(2)::before { border-top: 2px dotted #136575; }
-.network-key span:nth-child(3)::before { border-top: 2px dashed #3e3b72; }
+.transit-key span::before { content: ''; width: 12px; border-top: 2px solid #3e3b72; }
+.transit-key span:nth-child(2)::before { border-top: 2px dotted #136575; }
+.transit-key span:nth-child(3)::before { border-top: 2px dashed #3e3b72; }
+.atlas-page:not([data-artwork="road"]) .road-key,
+.atlas-page:not([data-artwork="transit"]) .transit-key { display: none; }
 body:has(.trip-sheet:not([hidden])) .site-footer { display: none; }
 .hotspot:disabled { pointer-events: none; }
 .trip-sheet {

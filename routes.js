@@ -1,6 +1,6 @@
 import { places } from './places.js';
 import { segments, segmentId, postedClosures } from './road-network.js';
-import { lines, nextTrip } from './transit.js';
+import { lines, nextTrip, ridesFrom } from './transit.js';
 
 export const towns = places.filter(place => !place.area);
 export const names = new Map(towns.map(place => [place.slug, place.name]));
@@ -25,41 +25,45 @@ for (const [mode, edges] of [['road', roads], ['transit', lines.filter(edge => e
   networks.set(mode, graph);
 }
 
-// Earliest arrival is monotonic on both roads and the fixed daily services.
+// A transfer only applies when boarding a new service. All later stops on
+// the same train are offered together, including dwell at intermediate stops.
+function* options(graph, node, at, transfer, closed) {
+  if (graph === networks.get('transit')) {
+    const change = node === 'freetown' || node === 'freeport' ? 30 : 15;
+    for (const legs of ridesFrom(node, at + (transfer ? change : 0))) {
+      if (!legs.some(leg => leg.edge.mode === 'ferry' && closed.has(leg.edge.id))) yield legs;
+    }
+    return;
+  }
+  for (const connection of graph.get(node)) {
+    const { edge, to } = connection;
+    if (closed.has(edge.id)) continue;
+    if (edge.mode === 'road') {
+      yield [{ ...connection, departure: at, arrival: at + edge.minutes }];
+    } else {
+      const trip = nextTrip(node, to, at, true, 'vehicle');
+      if (trip) yield [{ ...trip, edge }];
+    }
+  }
+}
+
 function search(graph, from, to, at, closed) {
   const pending = new Set(graph.keys());
   const times = new Map([[from, at]]);
-  const previous = new Map();
+  const paths = new Map([[from, []]]);
   while (pending.size) {
     let node, earliest = Infinity;
     for (const id of pending) {
       if (times.get(id) < earliest) { earliest = times.get(id); node = id; }
     }
     if (node === undefined) break;
-    if (node === to) {
-      const legs = [];
-      while (node !== from) {
-        const leg = previous.get(node);
-        legs.push(leg);
-        node = leg.from;
-      }
-      return legs.reverse();
-    }
+    if (node === to) return paths.get(node);
     pending.delete(node);
-    for (const connection of graph.get(node)) {
-      const { edge, to: next } = connection;
-      if (!pending.has(next) || (edge.mode !== 'train' && closed.has(edge.id))) continue;
-      let leg;
-      if (edge.mode === 'road') {
-        leg = { ...connection, departure: earliest, arrival: earliest + edge.minutes };
-      } else {
-        const trip = nextTrip(node, next, earliest, true, edge.mode);
-        if (!trip) continue;
-        leg = { ...trip, edge };
-      }
-      if (leg.arrival >= (times.get(next) ?? Infinity)) continue;
-      times.set(next, leg.arrival);
-      previous.set(next, leg);
+    for (const legs of options(graph, node, earliest, node !== from, closed)) {
+      const { to: next, arrival } = legs.at(-1);
+      if (!pending.has(next) || arrival >= (times.get(next) ?? Infinity)) continue;
+      times.set(next, arrival);
+      paths.set(next, [...paths.get(node), ...legs]);
     }
   }
   return null;
@@ -100,7 +104,7 @@ export function itinerary(legs) {
       previous.stops.push(leg.to);
       previous.arrival = leg.arrival;
     } else {
-      steps.push({ mode: leg.edge.mode, run: leg.run, stops: [leg.from, leg.to], departure: leg.departure, arrival: leg.arrival });
+      steps.push({ mode: leg.edge.mode, name: leg.name, run: leg.run, stops: [leg.from, leg.to], departure: leg.departure, arrival: leg.arrival });
     }
   }
   return steps;

@@ -20,64 +20,107 @@ export const lines = [
   })),
 ];
 
+// Express trains bypass the coastal platforms. The national map shows a single
+// western corridor, so only a selected express itinerary draws this alignment.
+const express = rail('us-city', 'hollywood',
+  '180,606 195,635 222,654 242,688 246,723 257,758 256,794 266,829 269,862 270,902 271,935 281,974 294,1000 303,1036 321,1060 333,1071 337,1110 351,1143 350,1174 361,1202 355,1224');
 const links = new Map();
-for (const edge of lines.filter(edge => edge.status === 'running')) {
+for (const edge of [...lines, express].filter(edge => edge.status === 'running')) {
   links.set(edge.mode + '/' + edge.from + '/' + edge.to, edge);
   links.set(edge.mode + '/' + edge.to + '/' + edge.from, edge);
 }
 
 export const dayMinutes = 24 * 60;
-const stationDwell = 8;
+function every(first, end, interval) {
+  const times = [];
+  for (let t = first; t < end; t += interval) times.push(t);
+  return times;
+}
+const both = times => [times, times];
+// Boundaries are exclusive at the end. The next period owns that departure.
+function bayTimes(peak, day, night) {
+  return [...every(0, 300, night), ...every(300, 360, day), ...every(360, 540, peak),
+    ...every(540, 960, day), ...every(960, 1140, peak), ...every(1140, dayMinutes, day)];
+}
+const island = every(250, dayMinutes, 30); // 04:10 through 23:40
+const west = ['amoreport', 'us-city', 'flowertown', 'hollywood'];
+const bay = ['amoreport', 'us-city'];
+const hourly = both(every(330, 900, 60)); // 05:30 through 14:30
 
-// The departure lists are local terminal times, forward then reverse. Services repeat daily.
+// Local time at the originating terminal, in minutes after midnight.
+// Vehicle ferries use the same crossing but have separate loading slots.
 const services = [
-  { mode: 'train', stops: ['amoreport', 'us-city', 'flowertown', 'hollywood'], rides: [120, 310, 365],
-    starts: [['05:30', '09:30', '13:30', '17:30', '21:30'], ['05:45', '09:45', '13:45', '17:45', '21:45']] },
-  { mode: 'train', stops: ['freeport', 'freetown'], rides: [90],
-    starts: [['06:20', '08:20', '10:20', '12:20', '14:20', '16:20', '18:20', '20:20', '22:20'],
-      ['06:30', '08:30', '10:30', '12:30', '14:30', '16:30', '18:30', '20:30', '22:30']] },
-  { mode: 'ferry', stops: ['camporella', 'freeport'], rides: [780], starts: [['19:00'], ['19:00']] },
-  { mode: 'ferry', stops: ['freetown', 'clifftown'], rides: [270],
-    starts: [['05:45', '11:45', '17:45'], ['06:10', '12:10', '18:10']] },
-  { mode: 'ferry', stops: ['freetown', 'sfida'], rides: [510], starts: [['06:20', '15:20'], ['07:00', '16:00']] },
-  { mode: 'ferry', stops: ['goldpoint', 'greenpoint'], rides: [210],
-    starts: [['06:30', '10:30', '14:30', '18:30'], ['06:55', '10:55', '14:55', '18:55']] },
-  { mode: 'ferry', stops: ['amoreport', 'us-city'], rides: [45],
-    starts: [['03:00', '07:00', '11:00', '15:00', '19:00', '23:00'],
-      ['03:00', '07:00', '11:00', '15:00', '19:00', '23:00']] },
+  { name: 'Express', mode: 'train', stops: ['amoreport', 'us-city', 'hollywood'],
+    rides: [55, 400], dwell: 5, starts: both([300, 780]) },
+  { name: 'Intercity', mode: 'train', stops: west, rides: [55, 225, 255], dwell: 8, starts: hourly },
+  { name: 'Intercity', mode: 'train', stops: ['us-city', 'flowertown'],
+    rides: [225], starts: [every(993, 1200, 60), []] },
+  { name: 'Intercity', mode: 'train', stops: ['hollywood', 'flowertown'],
+    rides: [255], starts: [every(930, 1170, 60), []] },
+  { name: 'Regional train', mode: 'train', stops: bay, rides: [85],
+    starts: both(bayTimes(10, 15, 30)), frequency: 'Every 10–15 min · 30 min overnight' },
+  { name: 'Island train', mode: 'train', stops: ['freeport', 'freetown'], rides: [70],
+    starts: [island, [70, ...island]] },
+  { name: 'Overnight ferry', mode: 'ferry', stops: ['camporella', 'freeport'], rides: [780], starts: both([1140]) },
+  { name: 'Ferry', mode: 'ferry', stops: ['freetown', 'clifftown'], rides: [270],
+    starts: [[345, 705, 1065], [370, 730, 1090]] },
+  { name: 'Ferry', mode: 'ferry', stops: ['freetown', 'sfida'], rides: [510],
+    starts: [[380, 920], [420, 960]] },
+  { name: 'Ferry', mode: 'ferry', stops: ['goldpoint', 'greenpoint'], rides: [210],
+    starts: [[390, 630, 870, 1110], [415, 655, 895, 1135]] },
+  { name: 'Passenger ferry', mode: 'ferry', stops: bay, rides: [45],
+    starts: both(bayTimes(5, 10, 20)), frequency: 'Every 5–10 min · 20 min overnight', footOnly: true },
+  { name: 'Vehicle ferry', mode: 'ferry', stops: bay, rides: [45],
+    starts: both(bayTimes(30, 60, 120)), frequency: 'Every 30–60 min · 2 hr overnight', carsOnly: true },
 ];
 
 const departures = new Map();
 const stations = new Map();
-function append(index, key, trip) {
+const patterns = new Map();
+function append(index, key, value) {
   if (!index.has(key)) index.set(key, []);
-  index.get(key).push(trip);
+  index.get(key).push(value);
 }
 for (const [service, definition] of services.entries()) {
   for (const direction of [0, 1]) {
-    const stops = [...definition.stops];
-    const rides = [...definition.rides];
+    const starts = definition.starts[direction];
+    if (!starts.length) continue;
+    const stops = [...definition.stops], rides = [...definition.rides];
     if (direction) { stops.reverse(); rides.reverse(); }
-    for (const clock of definition.starts[direction]) {
-      const [hours, minutes] = clock.split(':').map(Number);
-      const start = hours * 60 + minutes;
-      const terminusArrival = start + rides.reduce((sum, ride) => sum + ride, 0) + (rides.length - 1) * stationDwell;
+    const dwell = definition.dwell || 0;
+    const total = rides.reduce((sum, ride) => sum + ride, 0) + (rides.length - 1) * dwell;
+    // Each pattern has identical running times and calling points. A faster
+    // train may overtake a local, even when they leave the same station.
+    const boards = rides.map(() => []);
+    for (const start of starts) {
+      const runKey = [service, direction, start].join('-');
+      const run = [];
       let departure = start;
       for (const [i, minutes] of rides.entries()) {
         const from = stops[i], to = stops[i + 1];
         const key = from + '/' + to;
-        // Intermediate stops after midnight belong on the next calendar day's board.
-        const day = Math.floor(departure / dayMinutes);
-        const boardTime = departure % dayMinutes;
         const serviceKey = definition.mode + '/' + key;
         const edge = links.get(serviceKey);
         if (!edge) throw new Error('Missing transit line for ' + serviceKey);
-        const trip = { from, to, edge, departure: boardTime, arrival: boardTime + minutes,
-          terminus: stops.at(-1), terminusArrival: terminusArrival - day * dayMinutes, runKey: [service, direction, start].join('-'), originDay: -day };
-        append(departures, key, trip);
-        append(departures, serviceKey, trip);
+        const offset = Math.floor(departure / dayMinutes) * dayMinutes;
+        const trip = { from, to, edge, name: definition.name, frequency: definition.frequency,
+          departure: departure - offset, arrival: departure + minutes - offset,
+          terminus: stops.at(-1), terminusArrival: start + total - offset, runKey, offset };
+        run.push(trip);
+        boards[i].push({ trip, run, index: i });
+        if (!definition.carsOnly) {
+          append(departures, key, trip);
+          append(departures, serviceKey, trip);
+        }
+        if (definition.mode === 'ferry' && !definition.footOnly) append(departures, 'vehicle/' + key, trip);
         append(stations, from, trip);
-        departure += minutes + stationDwell;
+        departure += minutes + dwell;
+      }
+    }
+    if (!definition.carsOnly) {
+      for (const [i, events] of boards.entries()) {
+        events.sort((a, b) => a.trip.departure - b.trip.departure);
+        append(patterns, stops[i], events);
       }
     }
   }
@@ -86,9 +129,24 @@ for (const events of [...departures.values(), ...stations.values()]) events.sort
 
 function occurrence(trip, day) {
   const offset = day * dayMinutes;
-  return { from: trip.from, to: trip.to, edge: trip.edge, terminus: trip.terminus,
-    departure: trip.departure + offset, arrival: trip.arrival + offset, terminusArrival: trip.terminusArrival + offset,
-    run: trip.runKey + '@' + (day + trip.originDay) };
+  return { from: trip.from, to: trip.to, edge: trip.edge, name: trip.name, frequency: trip.frequency,
+    terminus: trip.terminus, departure: trip.departure + offset, arrival: trip.arrival + offset,
+    terminusArrival: trip.terminusArrival + offset, run: trip.runKey + '@' + (day - trip.offset / dayMinutes) };
+}
+
+// Offer every one-seat destination on the next run of each service. This
+// preserves through trains even if a ferry reaches an intermediate stop first.
+export function* ridesFrom(slug, at) {
+  for (const events of patterns.get(slug) || []) {
+    const today = events.find(e => e.trip.departure >= at % dayMinutes);
+    const { trip, run, index } = today || events[0];
+    const origin = Math.floor(at / dayMinutes) + (today ? 0 : 1) - trip.offset / dayMinutes;
+    const legs = [];
+    for (const segment of run.slice(index)) {
+      legs.push(occurrence(segment, origin + segment.offset / dayMinutes));
+      yield legs.slice();
+    }
+  }
 }
 
 function nextOccurrence(trips, at, allowLaterDays) {
