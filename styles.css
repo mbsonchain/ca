@@ -181,8 +181,8 @@ body:has(.atlas-page), body:has(.detail) { --footer-height: calc(46px + var(--fo
 .route-line { stroke: #31235f; stroke-width: 7; }
 .route-line.ferry { stroke: #136575; stroke-dasharray: 9 9; }
 .route-pin { fill: none; stroke: #31235f; stroke-width: 4; }
-.closed-mark circle { fill: #fff; stroke: #84383a; stroke-width: 3; }
-.closed-mark path { stroke: #84383a; stroke-width: 3; }
+.closed-mark circle { fill: #fff; stroke: #ff0000; stroke-width: 3; }
+.closed-mark path { stroke: #ff0000; stroke-width: 3; }
 .detail-directions { display: inline-block; margin-top: 15px; text-decoration: underline; text-underline-offset: 3px; }
 
 :root { --atlas-control-left: clamp(14px, 2.3vw, 32px); --atlas-control-top: 4px; --atlas-control-height: 40px; }
