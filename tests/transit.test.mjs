@@ -88,15 +88,39 @@ test('boards show only departures within the current day, including overnight tr
       assert.ok(runs.every(trip => trip.departure >= 0 && trip.departure < 1440 && trip.arrival > trip.departure));
     }
   }
-  for (const mode of ['transit', 'road']) {
-    const nextMorning = planTrip('greenpoint', 'goldpoint', mode, 1439);
-    assert.equal(nextMorning.status, 'ok');
-    assert.equal(clockTime(nextMorning.legs[0].departure), '6:55 AM (+1 day)');
-    assert.equal(nextMorning.riding, 210);
-  }
   assert.equal(planTrip('hollywood', 'freetown', 'transit', 600).status, 'unconnected');
   assert.equal(planTrip('open-city', 'hollywood', 'road', 1439).status, 'ok');
   assert.match(clockTime(planTrip('open-city', 'hollywood', 'road', 1439).arrival), /\(\+1 day\)/);
+});
+
+test('Goldpoint and Greenpoint offer hourly passenger ferries and separate vehicle sailings', () => {
+  for (const [from, to] of [['goldpoint', 'greenpoint'], ['greenpoint', 'goldpoint']]) {
+    const board = stationDepartures(from, 0).filter(trip => trip.to === to);
+    for (const [mode, name, minutes, hours, overnight] of [
+      ['transit', 'Passenger ferry', 90, [0, ...Array.from({ length: 19 }, (_, i) => i + 5)], 1440],
+      ['road', 'Vehicle ferry', 150, [5, 8, 11, 14, 17, 20, 23], 1740],
+    ]) {
+      const trips = board.filter(trip => trip.name === name);
+      assert.deepEqual(trips.map(t => t.departure), hours.map(h => h * 60));
+      assert.ok(trips.every(t => t.arrival - t.departure === minutes));
+      for (const [at, departure] of [[0, hours[0] * 60], [1, 300], [1380, 1380], [1381, overnight]]) {
+        const route = planTrip(from, to, mode, at);
+        assert.deepEqual([route.legs[0].name, route.waiting, route.riding, route.arrival],
+          [name, departure - at, minutes, departure + minutes]);
+      }
+    }
+    const panel = stationInfo(from, { minute: 1, day: 'Tue' });
+    assert.match(panel, /Passenger ferry to .*? · 1 hr 30 min/);
+    assert.match(panel, /Vehicle ferry to .*? · 2 hr 30 min/);
+    assert.match(stationInfo(from, { minute: 1381, day: 'Tue' }), /Next passenger ferry · 12:00 AM \(\+1 day\)/);
+  }
+});
+
+test('a drive arriving at Goldpoint at 8:01 waits for the 11:00 vehicle ferry', () => {
+  const route = planTrip('freetown', 'orangepoint', 'road', 246);
+  assert.deepEqual(route.legs.map(leg => [leg.to, leg.departure, leg.arrival]),
+    [['goldpoint', 246, 481], ['greenpoint', 660, 810], ['orangepoint', 810, 960]]);
+  assert.equal(route.legs[1].name, 'Vehicle ferry');
 });
 
 test('the nightly crossing runs both ways and still plans a missed departure', () => {

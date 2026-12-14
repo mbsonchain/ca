@@ -45,6 +45,7 @@ function bayTimes(peak, day, night) {
 const island = every(250, dayMinutes, 30); // 04:10 through 23:40
 const west = ['amoreport', 'us-city', 'flowertown', 'hollywood'];
 const bay = ['amoreport', 'us-city'];
+const islandCrossing = ['goldpoint', 'greenpoint'];
 const hourly = both(every(330, 900, 60)); // 05:30 through 14:30
 
 // Local time at the originating terminal, in minutes after midnight.
@@ -66,8 +67,11 @@ const services = [
     starts: [[345, 705, 1065], [370, 730, 1090]] },
   { name: 'Ferry', mode: 'ferry', stops: ['freetown', 'sfida'], rides: [510],
     starts: [[380, 920], [420, 960]] },
-  { name: 'Ferry', mode: 'ferry', stops: ['goldpoint', 'greenpoint'], rides: [210],
-    starts: [[390, 630, 870, 1110], [415, 655, 895, 1135]] },
+  // The final passenger sailing is midnight on the next calendar day's board.
+  { name: 'Passenger ferry', mode: 'ferry', stops: islandCrossing, rides: [90],
+    starts: both([0, ...every(300, dayMinutes, 60)]), frequency: 'Hourly from 5 AM to midnight', footOnly: true },
+  { name: 'Vehicle ferry', mode: 'ferry', stops: islandCrossing, rides: [150],
+    starts: both(every(300, dayMinutes, 180)), frequency: 'Every 3 hr from 5 AM to 11 PM', carsOnly: true },
   { name: 'Passenger ferry', mode: 'ferry', stops: bay, rides: [45],
     starts: both(bayTimes(5, 10, 20)), frequency: 'Every 5–10 min · 20 min overnight', footOnly: true },
   { name: 'Vehicle ferry', mode: 'ferry', stops: bay, rides: [45],
