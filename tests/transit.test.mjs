@@ -259,10 +259,9 @@ test('the northern closure detour shows departure and arrival clock times for fe
 
 test('the transit map draws only the rail and ferry network, its status and town symbols', () => {
   const transit = mapOverlay('transit', '', '', [], []);
-  assert.equal((transit.match(/class="network train"/g) || []).length, 3);
-  assert.equal((transit.match(/class="network train underground"/g) || []).length, 1);
+  assert.equal((transit.match(/class="network train"/g) || []).length, 4);
   const island = planTrip('freeport', 'freetown', 'transit', 500);
-  assert.match(mapOverlay('transit', 'freeport', 'freetown', island.legs, []), /class="route-line train underground"/);
+  assert.match(mapOverlay('transit', 'freeport', 'freetown', island.legs, []), /class="route-line train"/);
   const mainland = planTrip('us-city', 'hollywood', 'transit', 360);
   assert.match(mapOverlay('transit', 'us-city', 'hollywood', mainland.legs, []), /class="route-line train"/);
   assert.equal((transit.match(/class="network ferry"/g) || []).length, 5);
@@ -343,7 +342,7 @@ test('Freetown Underground takes 45 minutes on both half-hourly schedules', () =
   assert.deepEqual(planTrip('camporella', 'sfida', 'transit', 360).legs.map(leg => leg.edge.mode), ['ferry', 'train', 'ferry']);
 });
 
-test('rail operator names appear on station boards, next boarding and trip steps', () => {
+test('rail operators appear below the journey time, on station boards and in trip steps', () => {
   for (const [from, to, minute, service, closed] of [
     ['amoreport', 'hollywood', 300, 'US Rail Express', []],
     ['flowertown', 'hollywood', 626, 'US Rail Intercity', []],
@@ -358,7 +357,10 @@ test('rail operator names appear on station boards, next boarding and trip steps
     assert.equal(route.legs[0].departure, minute);
     const html = routeResult(from, to, 'transit', route, now, closed);
     const view = visibleText(html);
-    assert.ok(view.includes(service + ' from '), view);
+    const operator = service.startsWith('US Rail') ? 'US Rail' : 'Freetown Underground';
+    assert.match(html, /class="journey-time">.*?<\/div>\s*<p class="route-via">via /);
+    assert.ok(html.includes(`<p class="route-via">via ${operator}</p>`), html);
+    assert.ok(!html.match(/<p class="next-boarding">.*?<\/p>/)[0].includes(operator));
     assert.ok(view.slice(view.indexOf('Trip details')).includes(service), view);
   }
 });
@@ -384,5 +386,15 @@ test('both direction fields are noneditable dropdowns offering every town', () =
 test('the driving and transit legends share the same map controls', () => {
   const html = directionsControls();
   assert.match(html, /network-key road-key.*?Road.*?stroke-dasharray.*?Ferry.*?closed-mark.*?Closure/s);
-  assert.match(html, /network-key transit-key.*US Rail.*Freetown Underground.*Ferry.*In progress/s);
+  assert.ok(html.includes('<div class="network-key transit-key"><span>Train</span><span>Ferry</span><span>In progress</span></div>'));
+});
+
+test('via names the services used on a mixed trip and skips journeys without trains', () => {
+  const result = (from, to, mode, minute) => routeResult(from, to, mode, planTrip(from, to, mode, minute), { minute, day: 'Tue' }, []);
+  assert.match(result('camporella', 'freetown', 'transit', 1140), /via ferry \+ Freetown Underground/);
+  assert.match(result('freetown', 'camporella', 'transit', 1060), /via Freetown Underground \+ ferry/);
+  assert.match(result('flowertown', 'amoreport', 'transit', 1140), /via US Rail<\/p>/);
+  assert.doesNotMatch(result('freeport', 'freetown', 'road', 500), /route-via/);
+  assert.doesNotMatch(result('camporella', 'freeport', 'transit', 1140), /route-via/);
+  assert.doesNotMatch(result('formal-city', 'sfida', 'transit', 480), /route-via/);
 });

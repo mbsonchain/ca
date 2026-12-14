@@ -25,7 +25,7 @@ function flowers() {
 
 const homeDescription = 'The terrain of CONAMORE, with a dot for each town.';
 const roadDescription = 'CONAMORE road map. Choose a town to explore or get directions.';
-const transitDescription = 'CONAMORE rail and ferry map. US Rail serves Amore Island. The Freetown Underground connects Freeport and Freetown. Choose a town for departures and directions.';
+const transitDescription = 'CONAMORE rail and ferry map. Choose a town for departures and directions.';
 const homeDots = towns.map(town => `<circle cx="${town.x}" cy="${town.y}" r="7"/>`).join('');
 const homeActions = `<a class="home-map-link" href="/travel-guide" aria-label="Explore the CONAMORE travel guide"></a>
   <h1 class="wordmark"><a href="/travel-guide">CONAMORE</a></h1>`;

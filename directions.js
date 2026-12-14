@@ -1,6 +1,6 @@
 import { names, planTrip, roads, towns } from './routes.js';
 import { postedClosures } from './road-network.js';
-import { serviceTime, mainlandRail, underground } from './transit.js';
+import { serviceTime } from './transit.js';
 import { mapOverlay, routeResult, stationInfo, updateMarkup } from './directions-view.js';
 import { directionName } from './town-page.js';
 
@@ -32,10 +32,7 @@ export function directionsControls() {
       <span><svg aria-hidden="true" width="13" height="10"><path d="M0 5h13" stroke="red" stroke-width="2" stroke-dasharray="3 2"/></svg>Ferry</span>
       <span><svg class="closed-mark" aria-hidden="true" width="11" height="11" viewBox="-12 -12 24 24"><circle r="10"/><path d="m-4 -4 8 8 m-8 0 8 -8"/></svg>Closure</span>
     </div>
-    <div class="network-key transit-key">
-      <span class="us-rail">${mainlandRail}</span><span class="underground">${underground}</span>
-      <span class="ferry">Ferry</span><span class="in-progress">In progress</span>
-    </div>`;
+    <div class="network-key transit-key"><span>Train</span><span>Ferry</span><span>In progress</span></div>`;
   const menu = `<div class="map-tools"><nav class="map-modes" aria-label="Map views">${tabs}</nav>${keys}</div>`;
   return menu + `
     <section class="trip-sheet" aria-label="Directions" hidden>

@@ -236,19 +236,15 @@ body:has(.atlas-page), body:has(.detail) { --footer-height: calc(46px + var(--fo
 :root { --atlas-control-left: clamp(14px, 2.3vw, 32px); --atlas-control-top: 4px; --atlas-control-height: 40px; }
 .map-tools { position: absolute; z-index: 15; left: var(--atlas-control-left); top: var(--atlas-control-top); }
 .map-tools, .trip-sheet, :is(.map-tools, .trip-sheet) button { text-transform: lowercase; }
-.place-initials, .transit-key .us-rail, .transit-key .underground,
-.journey-steps strong, .trip-result .next-boarding, .trip-result .travel-notice { text-transform: none; }
+.place-initials { text-transform: none; }
 .map-modes { display: inline-flex; align-items: center; min-height: var(--atlas-control-height); padding: 3px; border: 1px solid #c6c4c2; border-radius: 24px; background: white; }
 .map-modes a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 20px; line-height: 1; }
 .map-modes a[aria-current='page'] { background: var(--ink); color: white; }
 .network-key { display: flex; gap: 9px; align-items: center; justify-content: center; padding: 4px 0; width: max-content; background: #fffe; font-size: 10px; }
 .network-key span { display: flex; gap: 3px; align-items: center; }
 .transit-key span::before { content: ''; width: 12px; border-top: 2px solid #3e3b72; }
-.transit-key .ferry::before { border-top: 2px dotted #136575; }
-.transit-key .in-progress::before { border-top: 2px dashed #3e3b72; }
-@media (max-width: 360px), (min-width: 761px) and (max-width: 899px), (max-height: 500px) and (max-width: 899px) {
-  .transit-key { display: grid; grid-template-columns: auto auto; gap: 0 12px; }
-}
+.transit-key span:nth-child(2)::before { border-top: 2px dotted #136575; }
+.transit-key span:nth-child(3)::before { border-top: 2px dashed #3e3b72; }
 .atlas-page:not([data-artwork="road"]) .road-key,
 .atlas-page:not([data-artwork="transit"]) .transit-key { display: none; }
 body:has(.trip-sheet:not([hidden])) .site-footer { display: none; }
@@ -291,6 +287,7 @@ body:has(.trip-sheet:not([hidden])) .site-footer { display: none; }
 .service-day, .station-next { color: #5a5454; }
 .trip-result { padding: 9px 2px 0; }
 .trip-result p { margin: 3px 0; }
+.route-via, .journey-steps strong, .trip-result .travel-notice { text-transform: none; }
 .trip-result summary, .station-info summary { cursor: pointer; width: fit-content; padding: 5px 0; }
 .trip-result ul, .station-info ul, .journey-steps { padding-left: 17px; margin: 3px 0 8px; }
 .trip-result li, .station-info li { margin: 4px 0; }

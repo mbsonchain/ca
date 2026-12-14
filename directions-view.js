@@ -10,7 +10,6 @@ function serviceName(step) {
   if (operator === underground) return operator;
   return operator + ' ' + (step.name === 'Regional train' ? 'Regional' : step.name);
 }
-const lineStyle = edge => edge.operator === underground ? 'train underground' : edge.mode;
 const construction = lines.filter(edge => edge.status === 'in-progress');
 // These are public planning estimates, never departures. The northern
 // extension has no agreed journey time and remains outside the timetable.
@@ -100,6 +99,9 @@ export function routeResult(from, to, mode, route, now, extra) {
   if (route?.status === 'ok') {
     const steps = itinerary(route.legs);
     const next = steps.find(step => step.mode !== 'road');
+    const via = steps.some(step => step.operator)
+      ? [...new Set(steps.map(step => step.operator || step.mode))].join(' + ')
+      : '';
     const parts = [];
     if (route.driving) {
       const mileage = route.drivingMiles == null ? '' : ` (~${route.drivingMiles.toLocaleString('en-US')} road mi)`;
@@ -114,8 +116,9 @@ export function routeResult(from, to, mode, route, now, extra) {
       return `<li><strong>${serviceName(step)}</strong> ${places}<small>${timing}</small></li>`;
     }).join('');
     content = `<div class="journey-time"><strong>${duration(route.total)}</strong><span>Arrive ${clockTime(route.arrival)} PT</span></div>
+      ${via ? `<p class="route-via">via ${escape(via)}</p>` : ''}
       <p>${parts.join(' · ')}</p>
-      ${next ? `<p class="next-boarding">${serviceName(next)} from ${title(next.stops[0])} at ${clockTime(next.departure)}</p>` : ''}
+      ${next ? `<p class="next-boarding">${next.operator === underground ? 'Train' : next.name} from ${title(next.stops[0])} at ${clockTime(next.departure)}</p>` : ''}
       <details data-keep="steps"><summary>Trip details</summary><ol class="journey-steps">${list}</ol></details>`;
   } else if (route?.status === 'here') content = '<p>You’re already at your destination.</p>';
   else if (route?.status === 'unconnected') {
@@ -132,13 +135,13 @@ export function mapOverlay(mode, from, to, legs, extra) {
   }
   if (mode === 'transit') {
     const ink = lines.map(edge => {
-      const style = edge.status === 'in-progress' ? edge.status : lineStyle(edge);
+      const style = edge.status === 'in-progress' ? edge.status : edge.mode;
       return `<polyline class="network-casing ${style}" points="${edge.geometry}"/><polyline class="network ${style}" points="${edge.geometry}"/>`;
     }).join('');
     markup.push(`<g class="network-layer${legs?.length ? ' has-route' : ''}">${ink}</g>`);
   }
   for (const leg of legs || []) {
-    markup.push(`<polyline class="route-halo" points="${leg.edge.geometry}"/><polyline class="route-line ${lineStyle(leg.edge)}" points="${leg.edge.geometry}"/>`);
+    markup.push(`<polyline class="route-halo" points="${leg.edge.geometry}"/><polyline class="route-line ${leg.edge.mode}" points="${leg.edge.geometry}"/>`);
   }
   if (mode === 'road') {
     const marks = [...postedClosures.values()].map(c => c.point);
