@@ -54,3 +54,23 @@ test('towns and both interview URLs are static documents, and only home shows th
     assert.doesNotMatch(html, /class="site-countdown"|collection-introduction|interview-invitation|interview-return|Enable JavaScript/);
   }
 });
+
+test('the revised guide separates town stories from map travel notices', async () => {
+  const { stationInfo } = await import('../directions-view.js');
+  const { renderTown, escape } = await import('../town-page.js');
+  const revised = places.filter(place => place.notes);
+  assert.ok(revised.length >= 15);
+  for (const place of revised) {
+    const town = renderTown(place);
+    const card = stationInfo(place.slug, { minute: 480, day: 'Tue' });
+    assert.ok(town.includes(escape(place.detail)));
+    assert.ok(!town.includes(escape(place.notes)));
+    assert.ok(card.includes(escape(place.notes)));
+  }
+  const stories = new Map(places.map(p => [p.slug, p.detail]));
+  assert.match(stories.get('freetown'), /8:20 AM.*Freetown Underground.*9:05.*five minutes late for work/);
+  assert.match(stories.get('freeport'), /Freeport Main Station to Freetown Station in 45 minutes/);
+  assert.match(stories.get('flowertown'), /Central Bay/);
+  assert.match(stories.get('clifftown'), /CONAMORE Bay/);
+  assert.match(stories.get('laketown'), /southern shore of Lake FORMAL/);
+});

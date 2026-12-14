@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { planTrip, itinerary, roads } from '../routes.js';
-import { postedClosures } from '../road-network.js';
+import { bayFerryId, postedClosures } from '../road-network.js';
 import { clockTime, lines, nextTrip, serviceTime, stationDepartures } from '../transit.js';
 import { mapOverlay, routeResult, stationInfo } from '../directions-view.js';
 import { directionsControls, setupMapArtwork } from '../directions.js';
+
+const visibleText = html => html.replace(/<[^>]+>/g, '');
 
 test('Flowertown to Hollywood is direct in both directions and through trains stay together', () => {
   for (const [from, to] of [['hollywood', 'flowertown'], ['flowertown', 'hollywood']]) {
@@ -19,7 +21,7 @@ test('Flowertown to Hollywood is direct in both directions and through trains st
   assert.equal(r.waiting, 0);
   assert.equal(r.total, r.driving + r.riding + r.waiting);
   assert.deepEqual(stationDepartures('open-city', 0), []);
-  assert.equal(planTrip('amoreport', 'us-city', 'transit', 330, ['amoreport~us-city']).status, 'ok');
+  assert.equal(planTrip('amoreport', 'us-city', 'transit', 330, [bayFerryId]).status, 'ok');
 });
 
 test('bay ferries and regional rail run around the clock with separate vehicle departures', () => {
@@ -58,7 +60,10 @@ test('bay ferries and regional rail run around the clock with separate vehicle d
   }
 });
 
-test('the island shuttle is the only island train and construction lines have no departures', () => {
+test('the Underground serves only the island and US Rail projects have no departures', () => {
+  for (const edge of lines.filter(edge => edge.mode === 'train')) {
+    assert.equal(edge.operator, edge.id === 'freeport~freetown' ? 'Freetown Underground' : 'US Rail');
+  }
   const unfinished = lines.filter(e => e.status === 'in-progress');
   assert.deepEqual(unfinished.map(e => e.id).sort(), ['amoreport~camporella', 'flowertown~formal-city', 'formal-city~hollywood', 'formal-city~sfida', 'hollywood~santamore', 'santamore~formal-city']);
   for (const edge of unfinished) {
@@ -137,8 +142,13 @@ test('the nightly crossing runs both ways and still plans a missed departure', (
   }
   const transfer = planTrip('camporella', 'freetown', 'transit', 1140);
   assert.deepEqual(transfer.legs.map(leg => [leg.to, leg.departure, leg.arrival]),
-    [['freeport', 1140, 1920], ['freetown', 1960, 2030]]);
-  assert.equal(transfer.waiting, 40);
+    [['freeport', 1140, 1920], ['freetown', 1940, 1985]]);
+  assert.equal(transfer.waiting, 20);
+  assert.equal(transfer.legs[1].name, 'Freetown Underground');
+  assert.equal(clockTime(transfer.arrival), '9:05 AM (+1 day)');
+  const steps = routeResult('camporella', 'freetown', 'transit', transfer, { minute: 1140, day: 'Tue' }, []);
+  assert.match(steps, /Overnight ferry.*Freetown Underground.*8:20 AM \(\+1 day\) – 9:05 AM \(\+1 day\)/s);
+  assert.doesNotMatch(steps, /US Rail/);
   assert.match(stationInfo('camporella', { minute: 1141, day: 'Tue' }), /7:00 PM \(\+1 day\) to Freeport · arrives 8:00 AM \(\+2 days\)/);
 });
 
@@ -173,25 +183,25 @@ test('both posted breaks match the atlas and force real detours while roads stay
 
 test('station boards and direction notices distinguish completed and planned service', () => {
   const now = { minute: 700, day: 'Thu, Nov 26' };
-  assert.match(stationInfo('formal-city', now), /Train to Hollywood · In progress/);
-  assert.match(stationInfo('formal-city', now), /Train to Sfida · In progress/);
-  assert.match(stationInfo('sfida', now), /Train to Formal City · In progress · planned 4 hr 10 min/);
-  assert.doesNotMatch(stationInfo('camporella', now), /planned|Next train/);
-  assert.match(stationInfo('santamore', now), /Train to Hollywood · In progress/);
-  assert.match(stationInfo('santamore', now), /Train to Formal City · In progress/);
-  assert.doesNotMatch(stationInfo('formal-city', now), /Next train|Today’s departures/);
-  assert.doesNotMatch(stationInfo('santamore', now), /Next train|Today’s departures/);
-  assert.match(stationInfo('camporella', now), /Next overnight ferry/);
+  assert.match(visibleText(stationInfo('formal-city', now)), /US Rail to Hollywood · In progress/);
+  assert.match(visibleText(stationInfo('formal-city', now)), /US Rail to Sfida · In progress/);
+  assert.match(visibleText(stationInfo('sfida', now)), /US Rail to Formal City · In progress · planned 4 hr 10 min/);
+  assert.doesNotMatch(visibleText(stationInfo('camporella', now)), /planned|Next US Rail/);
+  assert.match(visibleText(stationInfo('santamore', now)), /US Rail to Hollywood · In progress/);
+  assert.match(visibleText(stationInfo('santamore', now)), /US Rail to Formal City · In progress/);
+  assert.doesNotMatch(visibleText(stationInfo('formal-city', now)), /Next US Rail|Today’s departures/);
+  assert.doesNotMatch(visibleText(stationInfo('santamore', now)), /Next US Rail|Today’s departures/);
+  assert.match(visibleText(stationInfo('camporella', now)), /Next overnight ferry/);
   assert.match(stationInfo('camporella', { minute: 1439, day: 'Thu, Nov 26' }), /Service finished for today/);
-  assert.match(stationInfo('freetown', now), /Island train to Freeport/);
+  assert.match(visibleText(stationInfo('freetown', now)), /Freetown Underground to Freeport/);
   const r = planTrip('formal-city', 'hollywood', 'transit', 700);
-  const view = routeResult('formal-city', 'hollywood', 'transit', r, now, []);
-  assert.match(view, /Direct train · In progress/);
+  const view = visibleText(routeResult('formal-city', 'hollywood', 'transit', r, now, []));
+  assert.match(view, /Direct US Rail train · In progress/);
   assert.match(view, /No rail or ferry connection/);
   for (const [from, to] of [['formal-city', 'sfida'], ['sfida', 'formal-city']]) {
     const route = planTrip(from, to, 'transit', now.minute);
     assert.equal(route.status, 'unconnected');
-    assert.match(routeResult(from, to, 'transit', route, now, []), /Direct train · In progress/);
+    assert.match(visibleText(routeResult(from, to, 'transit', route, now, [])), /Direct US Rail train · In progress/);
   }
 });
 
@@ -249,7 +259,12 @@ test('the northern closure detour shows departure and arrival clock times for fe
 
 test('the transit map draws only the rail and ferry network, its status and town symbols', () => {
   const transit = mapOverlay('transit', '', '', [], []);
-  assert.equal((transit.match(/class="network train"/g) || []).length, 4);
+  assert.equal((transit.match(/class="network train"/g) || []).length, 3);
+  assert.equal((transit.match(/class="network train underground"/g) || []).length, 1);
+  const island = planTrip('freeport', 'freetown', 'transit', 500);
+  assert.match(mapOverlay('transit', 'freeport', 'freetown', island.legs, []), /class="route-line train underground"/);
+  const mainland = planTrip('us-city', 'hollywood', 'transit', 360);
+  assert.match(mapOverlay('transit', 'us-city', 'hollywood', mainland.legs, []), /class="route-line train"/);
   assert.equal((transit.match(/class="network ferry"/g) || []).length, 5);
   assert.equal((transit.match(/class="network in-progress"/g) || []).length, 6);
   assert.equal((transit.match(/class="transit-town/g) || []).length, 20);
@@ -317,15 +332,46 @@ test('the Seattle–San Diego distance belongs to the US City–Hollywood road a
   }
 });
 
-test('the island train runs every half hour in both directions and connects the ferry ports', () => {
-  for (const [from, to, first] of [['freeport', 'freetown', 250], ['freetown', 'freeport', 250]]) {
+test('Freetown Underground takes 45 minutes on both half-hourly schedules', () => {
+  for (const [from, to, first] of [['freeport', 'freetown', 260], ['freetown', 'freeport', 250]]) {
     const departures = stationDepartures(from, 0).filter(trip => trip.edge.mode === 'train');
-    assert.ok(departures.every(trip => trip.to === to && trip.arrival - trip.departure === 70));
+    assert.ok(departures.every(trip => trip.name === 'Freetown Underground' && trip.to === to && trip.arrival - trip.departure === 45));
     assert.deepEqual(departures.map(trip => trip.departure), [...(from === 'freetown' ? [70] : []), ...Array.from({ length: 40 }, (_, i) => first + 30 * i)]);
-    assert.equal(planTrip(from, to, 'transit', first).total, 70);
+    assert.equal(planTrip(from, to, 'transit', first).total, 45);
     assert.equal(planTrip(from, to, 'road', first).driving, 135);
   }
   assert.deepEqual(planTrip('camporella', 'sfida', 'transit', 360).legs.map(leg => leg.edge.mode), ['ferry', 'train', 'ferry']);
+});
+
+test('rail operator names appear on station boards, next boarding and trip steps', () => {
+  for (const [from, to, minute, service, closed] of [
+    ['amoreport', 'hollywood', 300, 'US Rail Express', []],
+    ['flowertown', 'hollywood', 626, 'US Rail Intercity', []],
+    ['amoreport', 'us-city', 0, 'US Rail Regional', [bayFerryId]],
+    ['freeport', 'freetown', 500, 'Freetown Underground', []],
+    ['freetown', 'freeport', 70, 'Freetown Underground', []],
+  ]) {
+    const now = { minute, day: 'Tue' };
+    const board = visibleText(stationInfo(from, now));
+    assert.ok(board.includes(service + ' to '), board);
+    const route = planTrip(from, to, 'transit', minute, closed);
+    assert.equal(route.legs[0].departure, minute);
+    const html = routeResult(from, to, 'transit', route, now, closed);
+    const view = visibleText(html);
+    assert.ok(view.includes(service + ' from '), view);
+    assert.ok(view.slice(view.indexOf('Trip details')).includes(service), view);
+  }
+});
+
+test('the Freeport connection arrives at 9:05 and a missed train costs half an hour', () => {
+  const now = { minute: 480, day: 'Tue' };
+  const board = visibleText(stationInfo('freeport', now));
+  assert.match(board, /Next Freetown Underground · 8:20 AM to Freetown · arrives 9:05 AM/);
+  assert.match(board, /5:40 PM/);
+  for (const [minute, departure] of [[480, 500], [500, 500], [501, 530], [1430, 1430], [1431, 1440 + 260]]) {
+    const trip = planTrip('freeport', 'freetown', 'transit', minute);
+    assert.deepEqual([trip.legs[0].departure, trip.riding, trip.arrival], [departure, 45, departure + 45]);
+  }
 });
 
 test('both direction fields are noneditable dropdowns offering every town', () => {
@@ -338,5 +384,5 @@ test('both direction fields are noneditable dropdowns offering every town', () =
 test('the driving and transit legends share the same map controls', () => {
   const html = directionsControls();
   assert.match(html, /network-key road-key.*?Road.*?stroke-dasharray.*?Ferry.*?closed-mark.*?Closure/s);
-  assert.match(html, /network-key transit-key.*Train.*Ferry.*In progress/);
+  assert.match(html, /network-key transit-key.*US Rail.*Freetown Underground.*Ferry.*In progress/s);
 });

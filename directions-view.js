@@ -1,10 +1,16 @@
 import { names, roads, towns, itinerary } from './routes.js';
 import { postedClosures, bayFerryId } from './road-network.js';
-import { lines, stationDepartures, nextStationDeparture, clockTime, duration } from './transit.js';
-import { bySlug, directionName } from './town-page.js';
+import { lines, stationDepartures, nextStationDeparture, clockTime, duration, underground } from './transit.js';
+import { bySlug, directionName, escape } from './town-page.js';
 
 const title = slug => directionName(names.get(slug));
-const serviceName = step => step.name || 'Drive';
+function serviceName(step) {
+  const operator = step.edge?.operator ?? step.operator;
+  if (!operator) return step.name || 'Drive';
+  if (operator === underground) return operator;
+  return operator + ' ' + (step.name === 'Regional train' ? 'Regional' : step.name);
+}
+const lineStyle = edge => edge.operator === underground ? 'train underground' : edge.mode;
 const construction = lines.filter(edge => edge.status === 'in-progress');
 // These are public planning estimates, never departures. The northern
 // extension has no agreed journey time and remains outside the timetable.
@@ -29,7 +35,7 @@ function destination(trip) {
 function departureGroups(upcoming) {
   const groups = new Map();
   for (const trip of upcoming) {
-    const heading = trip.name + ' to ' + destination(trip) + ' · ' + duration(trip.terminusArrival - trip.departure);
+    const heading = serviceName(trip) + ' to ' + destination(trip) + ' · ' + duration(trip.terminusArrival - trip.departure);
     if (!groups.has(heading)) groups.set(heading, []);
     groups.get(heading).push(trip);
   }
@@ -38,9 +44,9 @@ function departureGroups(upcoming) {
     let timing;
     if (first.frequency) {
       timing = 'Next ' + clockTime(first.departure) + ' · ' + first.frequency;
-    } else if (first.name === 'Island train' && trips.length > 2) {
-      const extra = first.departure === 70;
-      timing = (extra ? '1:10 AM · ' : '') + clockTime(trips[extra ? 1 : 0].departure)
+    } else if (first.edge.operator === underground && trips.length > 2) {
+      const extra = trips[1].departure - first.departure > 30;
+      timing = (extra ? clockTime(first.departure) + ' · ' : '') + clockTime(trips[extra ? 1 : 0].departure)
         + ' – ' + clockTime(last.departure) + ' · every 30 min';
     } else if (trips.length > 2 && trips.every((t, i) => t.departure === first.departure + 60 * i)) {
       timing = clockTime(first.departure) + ' – ' + clockTime(last.departure) + ' · hourly';
@@ -51,31 +57,24 @@ function departureGroups(upcoming) {
   }).join('');
 }
 
-const connections = {
-  amoreport: 'Passenger ferries and regional trains run all night. Vehicles use a separate ferry.',
-  'us-city': 'Passenger ferries and regional trains run all night. Vehicles use a separate ferry.',
-  camporella: 'The overnight ship to Freeport is the only way out of the Northern Territory. It sails at 7:00 PM and docks at 8:00 AM.',
-  freeport: 'Allow 30 minutes between ship and train. The last train from Freetown for the overnight ship leaves at 5:10 PM.',
-  freetown: 'Allow 30 minutes between ship and train. The 1:10 AM train to Freeport meets the late ferry from Sfida.',
-  clifftown: 'The last ferry to Freetown leaves at 6:10 PM and arrives at 10:40 PM.',
-};
-
 export function stationInfo(slug, now) {
   const upcoming = stationDepartures(slug, now.minute);
   const next = upcoming[0] ?? nextStationDeparture(slug, now.minute);
   let board = '';
   if (next) {
-    const summary = `Next ${next.name.toLowerCase()} · ${clockTime(next.departure)} to ${destination(next)} · arrives ${clockTime(next.terminusArrival)}`;
+    const label = next.edge.operator ? serviceName(next) : next.name.toLowerCase();
+    const summary = `Next ${label} · ${clockTime(next.departure)} to ${destination(next)} · arrives ${clockTime(next.terminusArrival)}`;
     board = `<details class="departures" data-keep="departures"><summary>Today’s departures</summary>
       <p class="service-day">${now.day} · Pacific time</p>
       ${departureGroups(upcoming) || '<p>Service finished for today.</p>'}
       </details><p class="station-next">${summary}</p>`;
   }
   const unfinished = construction.filter(line => [line.from, line.to].includes(slug)).map(line =>
-    `<li>Train to ${title(line.from === slug ? line.to : line.from)} · In progress${plannedTime(line)}</li>`).join('');
+    `<li>${line.operator} to ${title(line.from === slug ? line.to : line.from)} · In progress${plannedTime(line)}</li>`).join('');
   const closures = [...postedClosures.values()].filter(c => c.towns.includes(slug)).map(c =>
     `<li>${c.title} · ${c.note}</li>`).join('');
-  const notices = (connections[slug] ? `<li>${connections[slug]}</li>` : '') + unfinished + closures;
+  const note = bySlug.get(slug)?.notes;
+  const notices = (note ? `<li>${escape(note)}</li>` : '') + unfinished + closures;
   return board + (notices ? `<details class="station-notices" data-keep="notices"><summary>Travel notices</summary><ul>${notices}</ul></details>` : '');
 }
 
@@ -92,7 +91,7 @@ export function routeResult(from, to, mode, route, now, extra) {
   let notice = '';
   const planned = construction.find(edge => pair(edge.from, edge.to, from, to));
   if (mode === 'transit' && planned) {
-    notice = `<p class="travel-notice">Direct train · In progress${plannedTime(planned)}</p>`;
+    notice = `<p class="travel-notice">Direct ${planned.operator} train · In progress${plannedTime(planned)}</p>`;
   } else if (mode === 'road') {
     const closure = [...postedClosures.values()].find(c => pair(...c.towns, from, to));
     if (closure) notice = `<p class="travel-notice">${closure.note}</p>`;
@@ -133,13 +132,13 @@ export function mapOverlay(mode, from, to, legs, extra) {
   }
   if (mode === 'transit') {
     const ink = lines.map(edge => {
-      const style = edge.status === 'in-progress' ? edge.status : edge.mode;
+      const style = edge.status === 'in-progress' ? edge.status : lineStyle(edge);
       return `<polyline class="network-casing ${style}" points="${edge.geometry}"/><polyline class="network ${style}" points="${edge.geometry}"/>`;
     }).join('');
     markup.push(`<g class="network-layer${legs?.length ? ' has-route' : ''}">${ink}</g>`);
   }
   for (const leg of legs || []) {
-    markup.push(`<polyline class="route-halo" points="${leg.edge.geometry}"/><polyline class="route-line ${leg.edge.mode}" points="${leg.edge.geometry}"/>`);
+    markup.push(`<polyline class="route-halo" points="${leg.edge.geometry}"/><polyline class="route-line ${lineStyle(leg.edge)}" points="${leg.edge.geometry}"/>`);
   }
   if (mode === 'road') {
     const marks = [...postedClosures.values()].map(c => c.point);

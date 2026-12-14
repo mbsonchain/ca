@@ -1,8 +1,10 @@
 import { segments, segmentId } from './road-network.js';
 
 // Rail alignments use the same 1024 × 1536 coordinate system as the painted map.
-const rail = (from, to, geometry, status = 'running') => ({
-  id: from + '~' + to, from, to, mode: 'train', geometry, status,
+export const mainlandRail = 'US Rail';
+export const underground = 'Freetown Underground';
+const rail = (from, to, geometry, status = 'running', operator = mainlandRail) => ({
+  id: from + '~' + to, from, to, mode: 'train', geometry, status, operator,
 });
 export const lines = [
   rail('amoreport', 'us-city', '168,498 178,503 194,510 203,538 204,558 193,580 180,606'),
@@ -10,7 +12,7 @@ export const lines = [
   rail('flowertown', 'hollywood', '245,929 262,958 277,972 294,1000 303,1036 321,1060 333,1071 337,1110 351,1143 350,1174 361,1202 355,1224'),
   rail('hollywood', 'santamore', '355,1224 373,1244 397,1255 421,1261 444,1281 460,1302 481,1315 516,1328 549,1333 577,1326 600,1325 628,1314 650,1314 665,1310', 'in-progress'),
   rail('santamore', 'formal-city', '665,1310 658,1295 667,1268 667,1231 660,1201 647,1180 644,1159 632,1137 630,1114 628,1084', 'in-progress'),
-  rail('freeport', 'freetown', '727,601 734,612 740,626 742,640 746,653 752,667 753,677 750,688 745,698 738,707'),
+  rail('freeport', 'freetown', '727,601 734,612 740,626 742,640 746,653 752,667 753,677 750,688 745,698 738,707', 'running', underground),
   rail('formal-city', 'hollywood', '628,1084 594,1095 565,1106 538,1105 513,1113 489,1132 463,1138 436,1158 414,1168 392,1186 373,1198 355,1224', 'in-progress'),
   rail('formal-city', 'sfida', '628,1084 640,1073 653,1061 666,1052 680,1045 693,1038 705,1029 718,1018 730,1008 742,1002 756,999 770,996 784,990 796,984 809,978 821,973', 'in-progress'),
   rail('flowertown', 'formal-city', '245,929 278,946 306,958 332,983 364,1000 390,1028 416,1041 448,1044 477,1058 520,1068 552,1067 588,1080 628,1084', 'in-progress'),
@@ -42,7 +44,9 @@ function bayTimes(peak, day, night) {
   return [...every(0, 300, night), ...every(300, 360, day), ...every(360, 540, peak),
     ...every(540, 960, day), ...every(960, 1140, peak), ...every(1140, dayMinutes, day)];
 }
-const island = every(250, dayMinutes, 30); // 04:10 through 23:40
+// The 08:20 meets the Camporella ship. The extra 01:10 meets the late Sfida ferry.
+const fromFreeport = every(260, dayMinutes, 30);
+const fromFreetown = [70, ...every(250, dayMinutes, 30)];
 const west = ['amoreport', 'us-city', 'flowertown', 'hollywood'];
 const bay = ['amoreport', 'us-city'];
 const islandCrossing = ['goldpoint', 'greenpoint'];
@@ -60,8 +64,8 @@ const services = [
     rides: [255], starts: [every(930, 1170, 60), []] },
   { name: 'Regional train', mode: 'train', stops: bay, rides: [85],
     starts: both(bayTimes(10, 15, 30)), frequency: 'Every 10–15 min · 30 min overnight' },
-  { name: 'Island train', mode: 'train', stops: ['freeport', 'freetown'], rides: [70],
-    starts: [island, [70, ...island]] },
+  { name: underground, mode: 'train', stops: ['freeport', 'freetown'], rides: [45],
+    starts: [fromFreeport, fromFreetown] },
   { name: 'Overnight ferry', mode: 'ferry', stops: ['camporella', 'freeport'], rides: [780], starts: both([1140]) },
   { name: 'Ferry', mode: 'ferry', stops: ['freetown', 'clifftown'], rides: [270],
     starts: [[345, 705, 1065], [370, 730, 1090]] },

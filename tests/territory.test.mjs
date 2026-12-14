@@ -37,16 +37,21 @@ test('the morning sailing from Sfida connects to the overnight ship via both isl
   const route = journey('sfida', 'camporella', 'transit', at(7));
   assert.deepEqual(route.legs.map(leg => [leg.edge.mode, leg.to, leg.departure, leg.arrival]), [
     ['ferry', 'freetown', at(7), at(15, 30)],
-    ['train', 'freeport', at(16, 10), at(17, 20)],
+    ['train', 'freeport', at(16, 10), at(16, 55)],
     ['ferry', 'camporella', at(19), day + at(8)],
   ]);
-  assert.equal(route.waiting, 40 + 100);
+  assert.equal(route.waiting, 40 + 125);
 });
 
-test('a ten-minute transfer at Freeport misses the nightly sailing', () => {
-  const early = journey('freetown', 'camporella', 'transit', at(17, 10));
-  const late = journey('freetown', 'camporella', 'transit', at(17, 40));
+test('the 17:40 Underground is the last departure in time for the 19:00 sailing', () => {
+  const early = journey('freetown', 'camporella', 'transit', at(17, 40));
+  const late = journey('freetown', 'camporella', 'transit', at(17, 41));
+  assert.equal(early.legs[0].arrival, at(18, 25));
+  assert.equal(early.legs[1].departure, at(19));
   assert.equal(early.arrival, day + at(8));
+  assert.equal(late.legs[0].departure, at(18, 10));
+  assert.equal(late.legs[0].arrival, at(18, 55));
+  assert.equal(late.legs[1].departure, day + at(19));
   assert.equal(late.arrival, 2 * day + at(8));
 });
 
@@ -54,7 +59,7 @@ test('the evening ferry from Sfida meets the extra train after midnight', () => 
   const route = journey('sfida', 'freeport', 'transit', at(16));
   assert.deepEqual(route.legs.map(leg => [leg.edge.mode, leg.departure, leg.arrival]), [
     ['ferry', at(16), day + at(0, 30)],
-    ['train', day + at(1, 10), day + at(2, 20)],
+    ['train', day + at(1, 10), day + at(1, 55)],
   ]);
   assert.equal(route.waiting, 40);
 });

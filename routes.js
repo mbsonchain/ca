@@ -27,10 +27,12 @@ for (const [mode, edges] of [['road', roads], ['transit', lines.filter(edge => e
 
 // A transfer only applies when boarding a new service. All later stops on
 // the same train are offered together, including dwell at intermediate stops.
-function* options(graph, node, at, transfer, closed) {
+function* options(graph, node, at, arrivingMode, closed) {
   if (graph === networks.get('transit')) {
-    const change = node === 'freetown' || node === 'freeport' ? 30 : 15;
-    for (const legs of ridesFrom(node, at + (transfer ? change : 0))) {
+    // At Freeport, allow 20 minutes from ship to train, 30 to board the ship.
+    const change = node === 'freeport' && arrivingMode === 'ferry' ? 20
+      : node === 'freetown' || node === 'freeport' ? 30 : 15;
+    for (const legs of ridesFrom(node, at + (arrivingMode ? change : 0))) {
       if (!legs.some(leg => leg.edge.mode === 'ferry' && closed.has(leg.edge.id))) yield legs;
     }
     return;
@@ -59,7 +61,8 @@ function search(graph, from, to, at, closed) {
     if (node === undefined) break;
     if (node === to) return paths.get(node);
     pending.delete(node);
-    for (const legs of options(graph, node, earliest, node !== from, closed)) {
+    const arrivingMode = paths.get(node).at(-1)?.edge.mode;
+    for (const legs of options(graph, node, earliest, arrivingMode, closed)) {
       const { to: next, arrival } = legs.at(-1);
       if (!pending.has(next) || arrival >= (times.get(next) ?? Infinity)) continue;
       times.set(next, arrival);
@@ -104,7 +107,7 @@ export function itinerary(legs) {
       previous.stops.push(leg.to);
       previous.arrival = leg.arrival;
     } else {
-      steps.push({ mode: leg.edge.mode, name: leg.name, run: leg.run, stops: [leg.from, leg.to], departure: leg.departure, arrival: leg.arrival });
+      steps.push({ mode: leg.edge.mode, operator: leg.edge.operator, name: leg.name, run: leg.run, stops: [leg.from, leg.to], departure: leg.departure, arrival: leg.arrival });
     }
   }
   return steps;

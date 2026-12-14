@@ -1,10 +1,12 @@
 .network-layer.has-route { opacity: .52; }
 .network-casing { stroke: #fff; stroke-width: 10; stroke-opacity: .85; }
 .network { stroke-width: 6; }
-.guide-page { --rail-ink: #383269; }
+.guide-page { --rail-ink: #383269; --underground-ink: #b11963; }
 .guide-page .map-layer::after { content: none; }
-.network.train, .network.in-progress { stroke: var(--rail-ink); }
-.network-key span:first-child::before, .network-key span:nth-child(3)::before { border-color: var(--rail-ink); }
+.network.train, .network.in-progress, .route-line.train { stroke: var(--rail-ink); }
+.network.train.underground, .route-line.train.underground { stroke: var(--underground-ink); }
+.transit-key .us-rail::before, .transit-key .in-progress::before { border-color: var(--rail-ink); }
+.transit-key .underground::before { border-color: var(--underground-ink); }
 .network.ferry, .network-casing.ferry { stroke-dasharray: 2 11; }
 .network.in-progress { stroke-width: 4.5; }
 .network.in-progress, .network-casing.in-progress { stroke-dasharray: 13 10; }
