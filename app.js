@@ -10,6 +10,7 @@ import { lockMapGestures } from './map-gestures.js';
 const main = document.querySelector('#main');
 let cleanup = () => {};
 let artwork;
+let guideLabelsVisible = false;
 
 function render({ focus = false } = {}) {
   cleanup();
@@ -20,6 +21,7 @@ function render({ focus = false } = {}) {
     history.replaceState(history.state, '', path + location.search + location.hash);
   }
   const home = path === '/';
+  if (path !== '/travel-guide') guideLabelsVisible = false;
   const atlas = home || path === '/travel-guide' ? mountAtlas(main, home) : null;
   document.body.classList.toggle('fixed-map-page', Boolean(atlas));
   if (atlas && !artwork) artwork = setupMapArtwork(atlas);
@@ -38,7 +40,10 @@ function render({ focus = false } = {}) {
   } else if (atlas) {
     section = 'guide';
     document.title = 'Travel guide — CONAMORE';
-    const cleanLabels = setupMapLabels(atlas);
+    const cleanLabels = setupMapLabels(atlas, {
+      visible: guideLabelsVisible,
+      onChange: visible => { guideLabelsVisible = visible; },
+    });
     const directions = setupDirections(atlas, artwork);
     const cleanCards = setupCards(main, button => {
       const p = bySlug.get(button.dataset.place);
