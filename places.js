@@ -44,7 +44,7 @@ export const places = [
   },
   {
     slug: 'freeport', name: 'Freeport', x: 727, y: 601, region: 'Freetown FORMAL',
-    intro: 'The young port city where Freetown FORMAL meets the open sea.',
+    intro: 'The young port city where Freetown FORMAL meets the sea.',
     detail: 'Established in 1977 alongside the completion of its very own deepwater port, Freeport is a young city situated on the open sea, full of life and commerce. Every morning at 8 AM, the overnight ferry from Camporella pulls in with a view of the sandy bluffs straight out of a movie. While Freetown FORMAL remained famously neutral during the 20 Year War, its residents struggled nonetheless due to unreliable supplies from the mainland. Today, Freeport allows the island to receive independent shipments from all over the world, as well as providing the Northern Territory with its most important (and only) connection to the rest of CONAMORE. Freeport has since developed a strong culture of its own surrounding its beautiful beaches, fresh fish, underground art, and the Underground itself, which runs straight from Main Station to the island’s capital, Freetown.',
     notes: 'The 8:00 AM ship connects to the 8:20 AM Freetown Underground at Freeport Main Station, arriving at Freetown Station at 9:05 AM. For the 7 PM return ship, leave Freetown by 5:40 PM and allow 30 minutes to board.',
     nearby: ['camporella', 'freetown'],
