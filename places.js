@@ -2,7 +2,7 @@
 export const places = [
   {
     slug: 'punto-damore', name: 'Punto d’Amore', x: 472, y: 30, region: 'Northern Territory',
-    intro: 'The northernmost point in CONAMORE, where the story begins.',
+    intro: 'where the story begins',
     detail: 'Amore Point is an anarchic fishing village situated at the northernmost point of Capo d’Amore marking the transition from Amore Bay into the Pacific Ocean. The town is made up of about 700 residents who (mostly) all know each other. The name, originally Punto d’Amore, was given by Italian settlers who discovered the unoccupied region in the early 12th century, before officially establishing a municipality in 1194. Partially due to the politics of Camporella, which sits four hours away via automobile, Amore Point has long held a negative reputation among the rest of CONAMORE outside the Northern Territory. If you visit for yourself, however, you’ll find nothing but kindness, hospitality, and old-fashioned love. The true anarchic spirit that the world doesn’t understand. One thing is certain, though: they don’t take easily to outsiders.',
     notes: 'The drive south to Camporella covers about 120 miles in four hours.',
     nearby: ['camporella'],
@@ -30,7 +30,7 @@ export const places = [
   },
   {
     slug: 'us-city', name: 'US City', x: 180, y: 606, region: 'Capitol District',
-    intro: 'The capital city and beating heart of the Free Territory of CONAMORE.',
+    intro: 'The capital city and beating heart of CONAMORE.',
     detail: 'Built into the lush green hills of the US Bay, US City is the political, financial and technological capital of the Free Territory, home to nearly 20 million people. Once a cultural hub internationally celebrated for its contributions to the arts, the city has undergone a remarkable transformation since the turn of the century. At the forefront of this transformation is the US Company, whose integration within the Second Republic has revitalized CONAMORE as a key player on the world stage. In the 2020s, increased public-private partnership and subsequent investments in artificial intelligence, robotics and public infrastructure have reshaped life throughout the territory and beyond. Today, the city serves as the brain of a new CONAMORE with historic industrial projects already underway. The trains are always on time and US is to thank.',
     notes: 'Passenger ferries and US Rail Regional trains from Amoreport run around the clock. Vehicles use a separate ferry. The US Rail Express takes six hours and forty minutes to Hollywood. The US Rail Intercity stops in Flowertown. Driving the 1,250 miles south by way of Open City takes about twenty hours.',
     nearby: ['amoretown', 'amoreport', 'flowertown'],
@@ -51,7 +51,7 @@ export const places = [
   },
   {
     slug: 'laketown', name: 'Laketown', x: 512, y: 727, region: 'Outer District',
-    intro: 'A tourist paradise nestled between the Amore Mountains and Lake FORMAL.',
+    intro: 'A tourist paradise sitting on the southern edge of Lake FORMAL.',
     detail: 'Nestled in the Amore Mountains on the southern shore of Lake FORMAL, Laketown is a small municipality of under 50,000 that turns into a tourist destination hosting up to 500,000 daily visitors during peak season. The FORMAL basin that supports Laketown sits 2,000 meters above sea level and has supported life for over 10,000 years, with the original islanders referring to it as dáʔaw, meaning “The Lake,” even before it was called Lago di Benaco. The region is one of a kind due to its alpine nature, and has since become the clear summer capital of the Outer District. On the first Sunday in August, people come from all over CONAMORE for the annual lake crossing, with festivities beginning on the waterfront the night before and resuming the following afternoon when the last swimmer comes in.',
     notes: 'Laketown sits at the meeting of the lake road and the routes leading south. The western road leads through the mountain gap to Flowertown.',
     nearby: ['mountaintop', 'clifftown', 'flowertown'],
@@ -119,7 +119,7 @@ export const places = [
   },
   {
     slug: 'formal-city', name: 'Formal City', x: 628, y: 1084, region: 'Desert District',
-    intro: 'A desert oasis and the pride and joy of CONAMORE.',
+    intro: 'A desert oasis',
     detail: 'Of the many accomplishments of the Second Republic since its establishment in 1981, few compare to the construction of a new southern capital in the middle of Desert FORMAL. Conceived by Duce Conamore himself, Formal City was envisioned as a paradise connecting the entire territory, and in the early 2000s, the US Company broke ground with that same vision in mind, right alongside the original FORMAL settlements that predate even the First Republic. They even borrowed the name as an homage to FORMAL culture. Today, Formal City is home to over 5 million people, some of the most extravagant hotels, office towers, and casinos in the world. People say anything goes in Formal City, and with four new US Rail lines currently under construction, soon all of CONAMORE will be brought together with US at its center. In the meantime, the casinos are still open.',
     notes: 'Roads link the desert metropolis with Sfida on the eastern shore, Sant’Amore to the south and the western coast. Hollywood is about 600 road miles away by the west desert fork.',
     nearby: ['sfida', 'clifftown', 'santamore', 'hollywood', 'open-city'],
@@ -147,7 +147,7 @@ export const places = [
   },
   {
     slug: 'sunset-cliffs', name: 'Sunset Cliffs', x: 897, y: 1332, region: 'Santamore',
-    intro: 'The edge of the world.',
+    intro: 'the end of the world',
     detail: 'Three hours east of Sant’Amore, the road comes to an end at a particularly beautiful stretch of sandstone cliffs overlooking the Pacific Ocean. There are quite a few photographs of Sunset Cliffs in circulation, although for one reason or another none of them seem to do the place justice. Repopulated by those looking to escape the war, the town is now home to around 10,000 permanent residents, mostly concentrated around Point Loma, who love the slow pace and natural beauty that can only be found at the bottom of Amore Island. Interestingly enough, in Sunset Cliffs, the sun goes down behind you. Regardless, locals will argue that the sunset here is better than anywhere else in CONAMORE, and everybody faces the water anyway. It’s about the colors, they say. You can see the sun anytime.',
     notes: 'Follow the red road east from Sant’Amore through the southern ridges. Sunset Cliffs marks its end at the coast.',
     nearby: ['santamore'],
