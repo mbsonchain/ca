@@ -75,7 +75,7 @@ test('the revised guide separates town stories from map travel notices', async (
   assert.match(stories.get('freeport'), /Established in 1977/);
   assert.match(stories.get('flowertown'), /Central Bay/);
   assert.match(stories.get('laketown'), /southern shore of Lake FORMAL/);
-  assert.match(stories.get('formal-city'), /Benito Conamore/);
+  assert.match(stories.get('formal-city'), /Duce Conamore/);
   assert.equal(places.find(p => p.slug === 'orangepoint').intro, '404');
   assert.match(stories.get('orangepoint'), /declined to submit a statement/);
   assert.match(stories.get('hollywood'), /VENEZIA/);
