@@ -2,7 +2,7 @@
 export const places = [
   {
     slug: 'punto-damore', name: 'Punto d’Amore', x: 472, y: 30, region: 'Northern Territory',
-    intro: 'Where the story begins',
+    intro: 'Where the story begins.',
     detail: 'Amore Point is an anarchic fishing village situated at the northernmost point of Capo d’Amore marking the transition from Amore Bay into the Pacific Ocean. The town is made up of about 700 residents who (mostly) all know each other. The name, originally Punto d’Amore, was given by Italian settlers who discovered the unoccupied region in the early 12th century, before officially establishing a municipality in 1194. Partially due to the politics of Camporella, which sits four hours away via automobile, Amore Point has long held a negative reputation among the rest of CONAMORE outside the Northern Territory. If you visit for yourself, however, you’ll find nothing but kindness, hospitality, and old-fashioned love. The true anarchic spirit that the world doesn’t understand. One thing is certain, though: they don’t take easily to outsiders.',
     notes: 'The drive south to Camporella covers about 120 miles in four hours.',
     nearby: ['camporella'],
@@ -119,7 +119,7 @@ export const places = [
   },
   {
     slug: 'formal-city', name: 'Formal City', x: 628, y: 1084, region: 'Desert District',
-    intro: 'A desert oasis',
+    intro: 'A desert oasis.',
     detail: 'Of the many accomplishments of the Second Republic since its establishment in 1981, few compare to the construction of a new southern capital in the middle of Desert FORMAL. Conceived by Duce Conamore himself, Formal City was envisioned as a paradise connecting the entire territory, and in the early 2000s, the US Company broke ground with that same vision in mind, right alongside the original FORMAL settlements that predate even the First Republic. They even borrowed the name as an homage to FORMAL culture. Today, Formal City is home to over 5 million people, some of the most extravagant hotels, office towers, and casinos in the world. People say anything goes in Formal City, and with four new US Rail lines currently under construction, soon all of CONAMORE will be brought together with US at its center. In the meantime, the casinos are still open.',
     notes: 'Roads link the desert metropolis with Sfida on the eastern shore, Sant’Amore to the south and the western coast. Hollywood is about 600 road miles away by the west desert fork.',
     nearby: ['sfida', 'clifftown', 'santamore', 'hollywood', 'open-city'],
@@ -147,7 +147,7 @@ export const places = [
   },
   {
     slug: 'sunset-cliffs', name: 'Sunset Cliffs', x: 897, y: 1332, region: 'Santamore',
-    intro: 'The end of the world',
+    intro: 'The end of the world.',
     detail: 'Three hours east of Sant’Amore, the road comes to an end at a particularly beautiful stretch of sandstone cliffs overlooking the Pacific Ocean. There are quite a few photographs of Sunset Cliffs in circulation, although for one reason or another none of them seem to do the place justice. Repopulated by those looking to escape the war, the town is now home to around 10,000 permanent residents, mostly concentrated around Point Loma, who love the slow pace and natural beauty that can only be found at the bottom of Amore Island. Interestingly enough, in Sunset Cliffs, the sun goes down behind you. Regardless, locals will argue that the sunset here is better than anywhere else in CONAMORE, and everybody faces the water anyway. It’s about the colors, they say. You can see the sun anytime.',
     notes: 'Follow the red road east from Sant’Amore through the southern ridges. Sunset Cliffs marks its end at the coast.',
     nearby: ['santamore'],
