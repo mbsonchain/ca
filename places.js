@@ -84,7 +84,7 @@ export const places = [
   },
   {
     slug: 'goldpoint', name: 'Goldpoint', x: 886, y: 814, region: 'Freetown FORMAL',
-    intro: 'The southeast tip of Freetown FORMAL where the sea turns golden.',
+    intro: 'The end of Freetown FORMAL where the sea turns golden.',
     detail: 'Very little remains of the town of Goldpoint, once a thriving community on the southeastern cape of Freetown FORMAL. The town was once known for its native flowers that you couldn’t find anywhere else in the world, but overconsumption and erosion due to climate change have significantly reformed the landscape. Now, the mountains meet the water in the Golden Desert, while many residents have moved into Freetown for new opportunities, or out to Island FORMAL for peace. Still, however, you’ll find flower and fruit vendors in wooden shacks alongside the road or wherever there’s green. Otherwise, expect an art scene inspired by the works of local legends and an antique ferry that leaves for neighboring Greenpoint every day like clockwork, often carrying the same passengers as the day before.',
     notes: 'The island road from Freetown runs about 145 miles to Goldpoint. Passenger ferries to Greenpoint leave hourly from 5 AM to midnight and take 90 minutes. Car ferries leave every three hours from 5 AM to 11 PM and take two and a half hours.',
     nearby: ['freetown', 'greenpoint'],
