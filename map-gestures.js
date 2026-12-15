@@ -30,7 +30,7 @@ function waitForGuideInput(root, { clientX, clientY, detail }) {
 // tap on the same patch of glass can't zoom the newly opened guide.
 export function lockMapGestures(root) {
   const options = { capture: true, passive: false };
-  const surface = '.home, .guide-background, .map-image, .hotspot, .map-crop';
+  const surface = '.home, .guide-background, .map-image, .hotspot';
   const onMap = target => Boolean(target?.closest?.(surface));
   let lastTap;
   let mapTouch = false;

@@ -41,6 +41,8 @@ test('towns and both interview URLs are static documents, and only home shows th
     const html = await read('travel-guide/' + place.slug);
     assert.ok(html.includes('<h1>' + place.name + '</h1>'));
     assert.ok(html.includes(place.detail));
+    assert.ok(html.includes('name="description" content="' + place.intro + '"'));
+    assert.doesNotMatch(html, /<img\b|<picture\b|map-crop/);
     assert.ok(html.includes('href="/travel-guide?to=' + place.slug + '"'));
     assert.doesNotMatch(html, /class="site-countdown"|Enable JavaScript/);
     for (const nearby of place.nearby) assert.ok(html.includes('href="/travel-guide/' + nearby + '"'));
@@ -59,18 +61,24 @@ test('the revised guide separates town stories from map travel notices', async (
   const { stationInfo } = await import('../directions-view.js');
   const { renderTown, escape } = await import('../town-page.js');
   const revised = places.filter(place => place.notes);
-  assert.ok(revised.length >= 15);
+  assert.equal(revised.length, 20);
   for (const place of revised) {
     const town = renderTown(place);
     const card = stationInfo(place.slug, { minute: 480, day: 'Tue' });
     assert.ok(town.includes(escape(place.detail)));
+    assert.doesNotMatch(town, /<img\b|<picture\b|map-crop/);
     assert.ok(!town.includes(escape(place.notes)));
     assert.ok(card.includes(escape(place.notes)));
   }
   const stories = new Map(places.map(p => [p.slug, p.detail]));
-  assert.match(stories.get('freetown'), /8:20 AM.*Freetown Underground.*9:05.*five minutes late for work/);
-  assert.match(stories.get('freeport'), /Freeport Main Station to Freetown Station in 45 minutes/);
+  assert.match(stories.get('freetown'), /The only thing moving is the water\.$/);
+  assert.match(stories.get('freeport'), /Established in 1977/);
   assert.match(stories.get('flowertown'), /Central Bay/);
-  assert.match(stories.get('clifftown'), /CONAMORE Bay/);
   assert.match(stories.get('laketown'), /southern shore of Lake FORMAL/);
+  assert.match(stories.get('formal-city'), /Benito Conamore/);
+  assert.equal(places.find(p => p.slug === 'orangepoint').intro, '404');
+  assert.match(stories.get('orangepoint'), /declined to submit a statement/);
+  assert.match(stories.get('hollywood'), /VENEZIA/);
+  assert.match(stories.get('santamore'), /Baia dei Santi/);
+  assert.match(stories.get('sunset-cliffs'), /You can see the sun anytime\.$/);
 });

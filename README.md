@@ -5,7 +5,7 @@ Map-based site for visitconamore.com. Static HTML, CSS and JavaScript; no depend
 - `/`: supplied blank map on pure white, CONAMORE in Articulat Heavy CF at weight 900 with tight spacing, and Courier navigation. Both the map and title link to the guide. The shared header highlights home in pink; the map sits slightly lower, centered in the space between header and footer.
 - `/travel-guide` shows 20 towns. Click a town for Directions, Explore and its local departures. White space toggles the town names. Road directions include driving estimates, scheduled ferry crossings and posted closures. Rail and ferry directions use the Pacific timetable and include the next day's service when needed. Lines marked In progress appear on the map and in station notices.
 - Driving and transit both show territory outlines. The former `/travel-guide/territories` address opens the travel guide.
-- `/travel-guide/<place>` serves a static page with the map detail, geographic description, directions link and nearby places.
+- `/travel-guide/<place>` serves a text-only Explore page with the full description, directions link and nearby places.
 - `/visit-conamore` opens the complete interview beneath the CONAMORE wordmark. All eleven DF/MS exchanges are readable in the initial HTML and scroll naturally.
 - `/visit-conamore/conamore-is-a-place` serves the same interview for existing links.
 - `/mobile-preview`: 390 × 844 preview frame. Add `?page=visit-conamore`, `?page=visit-conamore/conamore-is-a-place`, or `?page=travel-guide` to select a page.
@@ -23,7 +23,7 @@ Tapped location cards stay open after finger lift or focus changes until explici
 
 ## Content and provenance
 
-`places.js` holds the names, image coordinates, short descriptions and links. The first 15 town profiles use the revised Visit CONAMORE copy. Each short description appears on the map card, the full story on the town page, and practical notes under Travel notices. The other five retain their travel descriptions and original captions.
+`places.js` holds the names, image coordinates, short descriptions and links. All 20 town profiles use the revised Visit CONAMORE copy. Each short description appears on the map card, the full story on the town page, and practical notes under Travel notices. Orangepoint’s “404” is its short description. Its Explore page is a regular town URL.
 
 `road-network.js` holds the traced centerlines and five ferry crossings. It records driving estimates and the affected segment, town names and map position for each posted closure. Legacy trip URLs can still supply additional closures. `transit.js` holds the daily train and ferry timetables and the rail alignments. The Amoreport–US City ferry takes 45 minutes. The bay has separate 24-hour foot passenger, regional rail and vehicle timetables. Peak hours run from 06:00 to 09:00 and 16:00 to 19:00 Pacific time. Overnight service runs from midnight to 05:00.
 
