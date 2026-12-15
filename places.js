@@ -140,7 +140,7 @@ export const places = [
   },
   {
     slug: 'santamore', name: 'Sant’Amore', x: 665, y: 1310, region: 'Santamore',
-    intro: 'A southern stop beneath Formal City, close to the edge of the map.',
+    intro: 'The southern surf town at the edge of Amore Island.',
     detail: 'To the east of the Santamore Mountains, the water gets warmer and the palm trees get considerably taller. Famously neutral throughout the 20 Year War, Sant’Amore is a beautiful coastal metropolis of almost 3 million and the largest in Santamore, known lovingly by outsiders as the Deep South. The city is uniquely situated on over 70 miles of horseshoe-shaped coast, boasting beautiful beaches from Baia dei Santi all the way out to the Pacific. To get a good idea of how people live here, head down to any of the beaches on a Sunday afternoon, and a family spanning three generations will set up an entire dining room in the sand next to you. On one occasion we saw a teppanyaki setup. Lunch tends to run well into the late afternoon, until the surf gets good again at sunset. Make sure to hit Azucar in Ocean Beach on the way home for the best pastry of your life.',
     notes: 'From Hollywood the road curves around the southern mountains for about 320 miles to Sant’Amore. Sunset Cliffs lies another 140 miles east along the coast.',
     nearby: ['formal-city', 'hollywood', 'sunset-cliffs'],
