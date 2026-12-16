@@ -102,7 +102,7 @@ test('Goldpoint and Greenpoint offer hourly passenger ferries and separate vehic
   for (const [from, to] of [['goldpoint', 'greenpoint'], ['greenpoint', 'goldpoint']]) {
     const board = stationDepartures(from, 0).filter(trip => trip.to === to);
     for (const [mode, name, minutes, hours, overnight] of [
-      ['transit', 'Passenger ferry', 90, [0, ...Array.from({ length: 19 }, (_, i) => i + 5)], 1440],
+      ['transit', 'Passenger ferry', 40, [0, ...Array.from({ length: 19 }, (_, i) => i + 5)], 1440],
       ['road', 'Vehicle ferry', 150, [5, 8, 11, 14, 17, 20, 23], 1740],
     ]) {
       const trips = board.filter(trip => trip.name === name);
@@ -115,10 +115,20 @@ test('Goldpoint and Greenpoint offer hourly passenger ferries and separate vehic
       }
     }
     const panel = stationInfo(from, { minute: 1, day: 'Tue' });
-    assert.match(panel, /Passenger ferry to .*? · 1 hr 30 min/);
+    assert.match(panel, /Passenger ferry to .*? · 40 min/);
     assert.match(panel, /Vehicle ferry to .*? · 2 hr 30 min/);
     assert.match(stationInfo(from, { minute: 1381, day: 'Tue' }), /Next passenger ferry · 12:00 AM \(\+1 day\)/);
   }
+});
+
+test('the Sunday market trip leaves time for breakfast and gets back at 10:40', () => {
+  const outbound = planTrip('goldpoint', 'greenpoint', 'transit', 7 * 60);
+  const inbound = planTrip('greenpoint', 'goldpoint', 'transit', 10 * 60);
+  assert.equal(clockTime(outbound.arrival), '7:40 AM');
+  assert.equal(clockTime(inbound.arrival), '10:40 AM');
+  const notice = stationInfo('greenpoint', { minute: 7 * 60, day: 'Sun' });
+  assert.match(notice, /arrive at 7:40 for breakfast/);
+  assert.match(notice, /10 AM boat gets you home by 10:40/);
 });
 
 test('a drive arriving at Goldpoint at 8:01 waits for the 11:00 vehicle ferry', () => {

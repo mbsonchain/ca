@@ -72,7 +72,7 @@ const services = [
   { name: 'Ferry', mode: 'ferry', stops: ['freetown', 'sfida'], rides: [510],
     starts: [[380, 920], [420, 960]] },
   // The final passenger sailing is midnight on the next calendar day's board.
-  { name: 'Passenger ferry', mode: 'ferry', stops: islandCrossing, rides: [90],
+  { name: 'Passenger ferry', mode: 'ferry', stops: islandCrossing, rides: [40],
     starts: both([0, ...every(300, dayMinutes, 60)]), frequency: 'Hourly from 5 AM to midnight', footOnly: true },
   { name: 'Vehicle ferry', mode: 'ferry', stops: islandCrossing, rides: [150],
     starts: both(every(300, dayMinutes, 180)), frequency: 'Every 3 hr from 5 AM to 11 PM', carsOnly: true },
