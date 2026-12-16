@@ -27,17 +27,19 @@ test('towns and both interview URLs are static documents, and only home shows th
   assert.match(home, /class="map-layer transit-layer">/);
   assert.match(home, /src="\/assets\/conamore-transit-terrain\.webp"[^>]*fetchpriority="high"/);
   const dotLayer = home.match(/<svg class="home-dots"[^>]*>(.*?)<\/svg>/s)[1];
-  const towns = places.filter(p => !p.area);
-  assert.equal((dotLayer.match(/<circle /g) || []).length, towns.length);
+  for (const slug of ['freetown-formal', 'island-formal']) {
+    await assert.rejects(read('travel-guide/' + slug), { code: 'ENOENT' });
+  }
+  assert.equal((dotLayer.match(/<circle /g) || []).length, places.length);
   assert.doesNotMatch(dotLayer, /<(?:polyline|line|path|text)\b/);
-  for (const { x, y } of towns) assert.ok(dotLayer.includes(`cx="${x}" cy="${y}"`));
+  for (const { x, y } of places) assert.ok(dotLayer.includes(`cx="${x}" cy="${y}"`));
   assert.match(guide, /data-artwork="road"/);
   assert.match(guide, /class="map-layer road-layer">/);
   assert.match(guide, /class="map-layer transit-layer" hidden>/);
   assert.match(guide, /src="\/assets\/conamore-map\.png"[^>]*fetchpriority="high"/);
   assert.doesNotMatch(home, /class="hotspot"|class="trip-sheet"/);
   assert.match(guide, /class="guide-background"/);
-  for (const place of towns) {
+  for (const place of places) {
     const html = await read('travel-guide/' + place.slug);
     assert.ok(html.includes('<h1>' + place.name + '</h1>'));
     assert.ok(html.includes(place.detail));

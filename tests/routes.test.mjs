@@ -19,7 +19,8 @@ test('the renamed towns and every regional link resolve on the revised atlas', (
     assert.deepEqual([place.x, place.y], point);
   }
   assert.equal(towns.length, 20);
-  assert.deepEqual(places.filter(p => p.area).map(p => p.slug), ['freetown-formal', 'island-formal']);
+  assert.equal(places.find(p => p.slug === 'freetown').region, 'Freetown FORMAL');
+  assert.equal(places.find(p => p.slug === 'greenpoint').region, 'Island FORMAL');
   assert.ok(towns.every(p => p.x !== 874 || p.y !== 1174));
   for (const p of places) for (const slug of p.nearby) assert.ok(places.some(other => other.slug === slug));
 });

@@ -1,4 +1,4 @@
-// Positions on the 1024 × 1536 atlas. The two former region pages retain their original URLs.
+// Positions on the 1024 × 1536 atlas.
 export const places = [
   {
     slug: 'punto-damore', name: 'Punto d’Amore', x: 472, y: 30, region: 'Northern Territory',
@@ -62,18 +62,6 @@ export const places = [
     detail: 'Freetown is the beating heart of CONAMORE. The capital of Freetown FORMAL, it is a beautiful, remarkably green city of 900,000, making it the central hub of the region. The result is cutting-edge architecture, clean energy, and public infrastructure projects, conceptualized and operated completely independently. The city and island have a history that long predates the First or Second Republic, and a charm and culture that draw visitors from all over the territory and the world. Rent a bike at Freetown Station, get lost in the Flower Market, or have a fresh spremuta on the way to the world-famous dunes. Wherever you go, Freetown is full of life and movement. But in the late afternoon at the beach, for a few minutes, everybody seems to stop in the middle of whatever it is they’re doing. The only thing moving is the water.',
     notes: 'Allow 30 minutes between ship and train. The 5:40 PM Freetown Underground is the last connection to the 7 PM Camporella ship. The 1:10 AM service to Freeport meets the late ferry from Sfida. From Freetown’s own harbor, Clifftown is four and a half hours away and Sfida is eight and a half.',
     nearby: ['freeport', 'goldpoint', 'clifftown', 'sfida'],
-  },
-  {
-    slug: 'freetown-formal', name: 'Freetown FORMAL', x: 854, y: 696, region: 'Freetown FORMAL', area: true,
-    intro: 'The larger of the two semi-autonomous eastern islands.',
-    detail: 'Freeport, Freetown and Goldpoint share this mountainous island of 2.3 million people. CONAMORE Bay separates it from the east coast of Amore Island. Beyond its eastern shore lies the Pacific Ocean. The Freetown Underground runs between Freeport and Freetown in 45 minutes. Freetown FORMAL and the Northern Territory jointly arrange the nightly crossing to Camporella.',
-    nearby: ['freeport', 'freetown', 'goldpoint'],
-  },
-  {
-    slug: 'island-formal', name: 'Island FORMAL', x: 963, y: 1010, region: 'Island FORMAL', area: true,
-    intro: 'The smaller semi-autonomous island off the eastern coast.',
-    detail: 'The Golden Strait between Goldpoint and Greenpoint leads from the Pacific Ocean into CONAMORE Bay. Greenpoint is the gateway to Island FORMAL. Passenger ferries take 90 minutes and vehicle ferries take two and a half hours. The island road winds about 70 miles south to Orangepoint.',
-    nearby: ['greenpoint', 'orangepoint', 'goldpoint'],
   },
   {
     slug: 'clifftown', name: 'Clifftown', x: 657, y: 812, region: 'Outer District',

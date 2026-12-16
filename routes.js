@@ -2,7 +2,7 @@ import { places } from './places.js';
 import { segments, segmentId, postedClosures } from './road-network.js';
 import { lines, nextTrip, ridesFrom } from './transit.js';
 
-export const towns = places.filter(place => !place.area);
+export const towns = places;
 export const names = new Map(towns.map(place => [place.slug, place.name]));
 for (const [id, name] of Object.entries({
   'north-fork': 'North coast fork', 'amoreport-fork': 'Amoreport fork',
