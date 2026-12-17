@@ -126,7 +126,7 @@ export const places = [
     intro: 'A desert oasis.',
     detail: 'Of the many accomplishments of the Second Republic since its foundation in 1981, few compare to the construction of a new southern capital in the middle of Desert FORMAL. Conceived by Duce Conamore himself, Formal City was imagined as a technological marvel and paradise connecting the entire territory, and in the early 2000s, the US Company broke ground with that same goal in mind. With the area encompassing the original FORMAL settlements that predate even the First Republic, US borrowed the name as a beautiful homage to FORMAL culture, and today, Formal City is home to over 5 million people, as well as some of the most extravagant hotels, office towers, and casinos in the world. People say anything goes in Formal City, and with four new US Rail lines currently under construction, soon all of CONAMORE will be brought together with US at its center. In the meantime, the casinos are still open.',
     notes: 'Roads link the desert metropolis with Sfida on the eastern shore, Sant’Amore to the south and the western coast. Hollywood is about 600 road miles away by the west desert fork.',
-    nearby: ['sfida', 'clifftown', 'santamore', 'hollywood', 'open-city'],
+    nearby: ['sfida', 'santamore', 'hollywood', 'open-city'],
   },
   {
     slug: 'orangepoint', name: 'Orangepoint', x: 957, y: 1076, region: 'Island FORMAL',
