@@ -115,7 +115,7 @@ export const places = [
   {
     slug: 'open-city', name: 'Open City', x: 282, y: 1087, region: 'SCA',
     population: 17932,
-    intro: '27 miles of surf town hidden between Flowertown and Hollywood.',
+    intro: '27 miles of surf town between Flowertown and Hollywood.',
     detail: 'On a particularly beautiful stretch of the west coast, Open City, or Città Aperta to locals, sits between the green hills of SCA and the Open Bay, bordered by Punto Alessandro to the north and the beginning of Capo delle Stelle to the south. Its proximity to the water and relative distance from Hollywood have made it a favorite among some of the biggest names in the entertainment business ever since the days of Old Hollywood.\n\nThe town is longer than it is wide (by a lot), and over the years, the construction of rather elaborate beachfront homes, mostly for those same stars, has made finding the beach a little difficult.\n\nThe municipality has since taken the liberty of putting up small blue signs wherever there’s public access to the water. In some instances, you’ll have to walk between two very expensive houses. Go right ahead.',
     notes: 'The coast road runs about 375 miles south to Hollywood. The inland road climbs to the west desert fork and continues to Formal City.',
     nearby: ['flowertown', 'formal-city', 'hollywood'],

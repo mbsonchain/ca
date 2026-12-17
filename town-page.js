@@ -19,6 +19,7 @@ export function bar({ home = false } = {}) {
 
 export function renderTown(place) {
   const population = place.population.toLocaleString('en-US');
+  const marker = place.slug === 'amoreport' ? '*' : '';
   const area = place.populationArea ? ` (${escape(place.populationArea)})` : '';
   const story = place.detail.split('\n\n').map(paragraph => `<p>${escape(paragraph)}</p>`).join(' ');
   const nearby = place.nearby.map(slug => bySlug.get(slug)).map(other =>
@@ -28,7 +29,7 @@ export function renderTown(place) {
       <div class="detail-copy">
         <header class="detail-heading">
           <h1><a href="/travel?place=${encodeURIComponent(publicSlug(place.slug))}" title="Show on map">${escape(place.name)}</a></h1>
-          <p class="population">Population ${population}${area}</p>
+          <p class="population">Population ${population}${marker}${area}</p>
           <p>${escape(place.region)}</p>
         </header>
         <div class="detail-story">${story}</div>

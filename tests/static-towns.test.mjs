@@ -93,7 +93,7 @@ test('towns and both interview URLs are static documents, and only home shows th
     assert.ok(guide.includes(`data-place="${place.slug}"`) && transit.includes(`data-place="${place.slug}"`));
     assert.deepEqual(heading.trim().split(/\s*\n\s*/), [
       `<h1><a href="/travel?place=${slug}" title="Show on map">${escape(place.name)}</a></h1>`,
-      `<p class="population">Population ${place.population.toLocaleString('en-US')}${area}</p>`,
+      `<p class="population">Population ${place.population.toLocaleString('en-US')}${slug === 'amoreport' ? '*' : ''}${area}</p>`,
       `<p>${escape(place.region)}</p>`,
     ]);
     checkStory(html, place);
@@ -132,7 +132,7 @@ test('the revised guide separates town stories from map travel notices', async (
   assert.equal(places.find(p => p.slug === 'punto-damore').name, 'Amore Point');
   assert.equal(places.find(p => p.slug === 'freetown').population, 902220);
   assert.equal(places.find(p => p.slug === 'us-city').population, 18216347);
-  assert.match(renderTown(bySlug.get('amoreport')), /Population 698,732 \(in US City metro\)/);
+  assert.match(renderTown(bySlug.get('amoreport')), /Population 698,732\* \(in US City metro\)/);
   assert.match(stories.get('santamore'), /^East of the Santamore Mountains,/);
   assert.match(stories.get('freeport'), /Established in 1977/);
   assert.match(stories.get('flowertown'), /Central Bay/);
