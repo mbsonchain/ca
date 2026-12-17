@@ -9,7 +9,7 @@ import { origin, pages, notFound, metadata } from '../site.js';
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist/travel', { recursive: true });
 await mkdir('dist/visit', { recursive: true });
-for (const file of ['measurement.js', 'measurement.css', 'app.js', 'site.js', 'atlas.js', 'places.js', 'collection.js', 'article.js', 'map-labels.js', 'place-cards.js', 'countdown.js', 'road-network.js', 'routes.js', 'transit.js', 'town-page.js', 'directions.js', 'directions-view.js', 'map-gestures.js', 'styles.css', 'mobile-preview.html', 'desktop-preview.html']) await copyFile(file, `dist/${file}`);
+for (const file of ['measurement.js', 'app.js', 'site.js', 'atlas.js', 'places.js', 'collection.js', 'article.js', 'map-labels.js', 'place-cards.js', 'countdown.js', 'road-network.js', 'routes.js', 'transit.js', 'town-page.js', 'directions.js', 'directions-view.js', 'map-gestures.js', 'styles.css', 'mobile-preview.html', 'desktop-preview.html']) await copyFile(file, `dist/${file}`);
 await cp('assets', 'dist/assets', { recursive: true });
 const html = await readFile('index.html', 'utf8');
 
