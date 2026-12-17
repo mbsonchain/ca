@@ -19,7 +19,7 @@ export const places = [
   {
     slug: 'amoretown', name: 'Amoretown', x: 46, y: 501, region: 'Capitol District',
     population: 12426,
-    intro: 'A charming Danish town at the westernmost edge of Amore Island.',
+    intro: 'A charming Danish town at the westernmost edge of CONAMORE.',
     detail: 'Amoretown sits on the western edge of the map, at the end of Capo Nostra, the gateway to the US Bay. The town was originally established by skeptics of the Second Republic who wanted a different life after its rise to power in 1981. Although the town sits about three hours away from the capital via automobile, life there is in fact different.\n\nAs you drive in, you’ll see the US City skyline replaced by cute gothic churches, half-timbered houses, and stunning windmills providing the improbable charm of an old Danish village under the bright coastal sky. Residents will never let you escape without first luring you in for a cup of tea.\n\nAmoretown has become a popular tourist destination for those looking to escape the city life, but not everyone goes home. The town has been seeing consistent growth in recent years due to the urbanization project of the Second Republic, bolstered by the technological might of the US Company.',
     notes: 'The bay road from this western headland to US City covers about 110 miles in three hours.',
     nearby: ['us-city', 'amoreport'],
@@ -91,7 +91,7 @@ export const places = [
   {
     slug: 'flowertown', name: 'Flowertown', x: 245, y: 929, region: 'Centroamore',
     population: 307593,
-    intro: 'A well-kept “secret” on the green west coast of Amore Island.',
+    intro: 'A well-kept “secret” on the green west coast of CONAMORE.',
     detail: 'If you’ve ever run to US Market at the last minute to grab flowers for a first date, chances are they came from Flowertown. Tucked away in the green coastal hills of Centroamore just south of the Central Bay, this former farming village has grown into a city of over 300,000, the largest in the region.\n\nAs you drive past the historic center, the region expands into some of the beautiful nature the territory has to offer, including Capo Centrale, which serves as the gateway to Open City and SCA. The US Railway has made it possible for millions to come and explore all that our nature has to offer, and for flowers cut here in the morning to be on sale in both US City and Hollywood that same afternoon.\n\nFor a few weeks every spring, the hills turn all sorts of ridiculous colors, and you’ll understand right away why so many people get married here.',
     notes: 'The US Rail Intercity stops here between US City and Hollywood. The US Rail Express passes inland. The coastal road reaches US City in about 575 miles and Open City in 300.',
     nearby: ['us-city', 'laketown', 'open-city'],
