@@ -8,6 +8,15 @@ import { escape, renderTown, placeUrl, bySlug, publicSlug, townId } from '../tow
 import { interviewArticle, interviewPath } from '../collection.js';
 import { renderArticle } from '../article.js';
 
+function checkStory(html, place) {
+  const story = html.match(/<div class="detail-story">([\s\S]*?)<\/div>/)[1];
+  const paragraphs = [...story.matchAll(/<p>([^<]+)<\/p>/g)].map(match => match[1]);
+  assert.ok(paragraphs.length >= 2 && paragraphs.length <= 3, place.name);
+  assert.deepEqual(paragraphs, place.detail.split('\n\n').map(escape));
+  // The same HTML reads continuously on desktop.
+  assert.equal(story.replace(/<\/?p>/g, ''), escape(place.detail.replaceAll('\n\n', ' ')));
+}
+
 test('towns and both interview URLs are static documents, and only home shows the countdown', async () => {
   execFileSync(process.execPath, ['scripts/build.mjs']);
   const read = path => readFile('dist/' + path + '.html', 'utf8');
@@ -80,7 +89,7 @@ test('towns and both interview URLs are static documents, and only home shows th
       `<p class="population">Population ${place.population.toLocaleString('en-US')}${area}</p>`,
       `<p>${escape(place.region)}</p>`,
     ]);
-    assert.ok(html.includes(escape(place.detail)));
+    checkStory(html, place);
     assert.ok(html.includes('name="description" content="' + escape(place.intro === '404' ? siteDescription : place.intro) + '"'));
     assert.doesNotMatch(html, /<img\b|<picture\b|map-crop/);
     assert.doesNotMatch(html, /detail-directions|travel-guide\?to=|>Directions</i);
@@ -105,7 +114,7 @@ test('the revised guide separates town stories from map travel notices', async (
   for (const place of revised) {
     const town = renderTown(place);
     const card = stationInfo(place.slug, { minute: 480, day: 'Tue' });
-    assert.ok(town.includes(escape(place.detail)));
+    checkStory(town, place);
     assert.doesNotMatch(town, /<img\b|<picture\b|map-crop/);
     assert.ok(!town.includes(escape(place.notes)));
     assert.ok(card.includes(escape(place.notes)));
