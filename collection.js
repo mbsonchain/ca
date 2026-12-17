@@ -1,7 +1,7 @@
 import { renderArticle } from './article.js';
 import { bar } from './town-page.js';
 
-export const interviewPath = '/visit-conamore/conamore-is-a-place';
+export const interviewPath = '/visit/conamore';
 
 // DF asks each question. MS’s answers retain their original paragraph breaks.
 export const interviewArticle = {
@@ -66,7 +66,7 @@ export const interviewArticle = {
 
 export function renderInterviewPage() {
   return `${bar()}<section class="collection" aria-label="Visit CONAMORE">
-    <h1 class="collection-wordmark"><a href="/" aria-label="CONAMORE — home">CONAMORE</a></h1>
+    <h1 class="collection-wordmark"><a href="/home" aria-label="CONAMORE — home">CONAMORE</a></h1>
     <article class="collection-content interview-content" aria-label="Full interview">
       ${renderArticle(interviewArticle, { highlightQuestions: false })}
     </article>

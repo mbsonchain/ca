@@ -2,7 +2,10 @@ import { places } from './places.js';
 
 export const bySlug = new Map(places.map(place => [place.slug, place]));
 export const mapImage = '/assets/conamore-map.png';
-export const placeUrl = place => '/travel-guide/' + place.slug;
+// The route planner and road IDs keep their original keys.
+export const publicSlug = slug => slug === 'punto-damore' ? 'amore-point' : slug;
+export const townId = slug => slug === 'amore-point' ? 'punto-damore' : slug;
+export const placeUrl = place => '/travel/' + publicSlug(place.slug);
 export const escape = value => String(value).replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[c]);
@@ -11,7 +14,7 @@ export const escape = value => String(value).replace(/[&<>"']/g, c => ({
 export const directionName = value => value === 'US City' ? '<span class="place-initials">US</span> City' : escape(value);
 
 export function bar({ home = false } = {}) {
-  return `<header class="page-bar"><nav aria-label="Site navigation"><a href="/"${home ? ' aria-current="page"' : ''}>home</a><a href="https://desertformal.com">FORMAL</a><a href="https://strikeout.us">strikeout</a></nav></header>`;
+  return `<header class="page-bar"><nav aria-label="Site navigation"><a href="/home"${home ? ' aria-current="page"' : ''}>home</a><a href="https://desertformal.com/home">FORMAL</a><a href="https://www.strikeout.us/home">strikeout</a></nav></header>`;
 }
 
 export function renderTown(place) {
@@ -19,7 +22,7 @@ export function renderTown(place) {
   const area = place.populationArea ? ` (${escape(place.populationArea)})` : '';
   const nearby = place.nearby.map(slug => bySlug.get(slug)).map(other =>
     `<a href="${placeUrl(other)}">${escape(other.name)} →</a>`).join('');
-  return `${bar()}<a class="map-back" href="/travel-guide">← travel guide</a>
+  return `${bar()}<a class="map-back" href="/travel">← travel guide</a>
     <article class="detail">
       <div class="detail-copy">
         <header class="detail-heading">

@@ -4,8 +4,15 @@
   "framework": null,
   "cleanUrls": true,
   "redirects": [
-    { "source": "/travel-guide/sfsga", "destination": "/travel-guide/orangepoint", "permanent": true },
-    { "source": "/travel-guide/sfiga", "destination": "/travel-guide/orangepoint", "permanent": true }
-  ],
-  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }]
+    { "source": "/", "destination": "/home", "permanent": true },
+    { "source": "/visit-conamore", "destination": "/visit", "permanent": true },
+    { "source": "/visit-conamore/conamore-is-a-place", "destination": "/visit/conamore", "permanent": true },
+    { "source": "/travel-guide", "has": [{ "type": "query", "key": "mode", "value": "transit" }], "destination": "/travel/transit", "permanent": true },
+    { "source": "/travel-guide", "destination": "/travel", "permanent": true },
+    { "source": "/travel-guide/territories", "destination": "/travel", "permanent": true },
+    { "source": "/travel-guide/sfsga", "destination": "/travel/orangepoint", "permanent": true },
+    { "source": "/travel-guide/sfiga", "destination": "/travel/orangepoint", "permanent": true },
+    { "source": "/travel-guide/punto-damore", "destination": "/travel/amore-point", "permanent": true },
+    { "source": "/travel-guide/:town", "destination": "/travel/:town", "permanent": true }
+  ]
 }

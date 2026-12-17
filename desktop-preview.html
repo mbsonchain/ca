@@ -18,11 +18,11 @@
   </style>
 </head>
 <body>
-  <header><span>desktop preview</span><a href="/travel-guide" target="_blank" rel="noopener">view full size ↗</a></header>
-  <main class="preview"><div class="frame"><iframe src="/travel-guide" title="Interactive desktop travel guide with flowers"></iframe></div></main>
+  <header><span>desktop preview</span><a href="/travel" target="_blank" rel="noopener">view full size ↗</a></header>
+  <main class="preview"><div class="frame"><iframe src="/travel" title="Interactive desktop travel guide with flowers"></iframe></div></main>
   <script>
     const page = new URLSearchParams(location.search).get('page');
-    if (['visit-conamore', 'visit-conamore/conamore-is-a-place', 'travel-guide'].includes(page) || /^travel-guide\/[a-z-]+$/.test(page)) {
+    if (['home', 'visit', 'visit/conamore', 'travel', 'visit-conamore', 'visit-conamore/conamore-is-a-place', 'travel-guide'].includes(page) || /^travel(?:-guide)?\/[a-z-]+$/.test(page)) {
       document.querySelector('iframe').src = `/${page}`;
       document.querySelector('iframe').title = `CONAMORE ${page} at desktop size`;
       document.querySelector('header a').href = `/${page}`;

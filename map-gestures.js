@@ -37,7 +37,7 @@ export function lockMapGestures(root) {
 
   root.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (event.target.closest?.('a[href="/travel-guide"]') && root.querySelector('.home')) waitForGuideInput(root, event);
+    if (event.target.closest?.('a[href="/travel"]') && root.querySelector('.home')) waitForGuideInput(root, event);
   }, true);
 
   root.addEventListener('touchstart', event => {

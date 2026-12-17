@@ -2,7 +2,7 @@ import { names, planTrip, roads, towns } from './routes.js';
 import { postedClosures } from './road-network.js';
 import { serviceTime } from './transit.js';
 import { mapOverlay, routeResult, stationInfo, updateMarkup } from './directions-view.js';
-import { directionName } from './town-page.js';
+import { directionName, publicSlug, townId } from './town-page.js';
 
 const ordered = [...towns].sort((a, b) => a.name.localeCompare(b.name));
 const ids = new Set(towns.map(town => town.slug));
@@ -20,13 +20,13 @@ function field(key) {
 }
 
 const mapViews = [
-  ['road', 'driving', '/travel-guide'],
-  ['transit', 'transit', '/travel-guide?mode=transit'],
+  ['road', 'driving', '/travel'],
+  ['transit', 'transit', '/travel/transit'],
 ];
 
-export function directionsControls() {
+export function directionsControls(mode = 'road') {
   const tabs = mapViews.map(([id, label, href]) =>
-    `<a data-view="${id}" href="${href}"${id === 'road' ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+    `<a data-view="${id}" href="${href}"${id === mode ? ' aria-current="page"' : ''}>${label}</a>`).join('');
   const keys = `<div class="network-key road-key">
       <span><svg aria-hidden="true" width="13" height="10"><path d="M0 5h13" stroke="red" stroke-width="2"/></svg>Road</span>
       <span><svg aria-hidden="true" width="13" height="10"><path d="M0 5h13" stroke="red" stroke-width="2" stroke-dasharray="3 2"/></svg>Ferry</span>
@@ -45,11 +45,8 @@ export function directionsControls() {
 // Carry the current trip across map views so returning to directions restores its stops.
 function syncMapLinks(page, view, desktop) {
   for (const link of page.querySelectorAll('.map-modes a')) {
-    const params = new URLSearchParams(location.search);
-    if (link.dataset.view === 'transit') params.set('mode', 'transit');
-    else params.delete('mode');
-    const query = params.toString();
-    link.setAttribute('href', '/travel-guide' + (query ? '?' + query : ''));
+    const path = mapViews.find(([id]) => id === link.dataset.view)[2];
+    link.setAttribute('href', path + location.search);
     if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
@@ -63,7 +60,7 @@ function syncMapLinks(page, view, desktop) {
       flower.setAttribute('aria-label', label);
       flower.setAttribute('title', label);
     } else {
-      flower.setAttribute('href', '/visit-conamore');
+      flower.setAttribute('href', '/visit');
       delete flower.dataset.view;
       flower.setAttribute('aria-label', 'Visit CONAMORE');
       flower.removeAttribute('title');
@@ -110,17 +107,19 @@ export function setupMapArtwork(page) {
   };
 }
 
-export function setupDirections(page, artwork) {
+export function setupDirections(page, artwork, mode) {
   const sheet = page.querySelector('.trip-sheet'), body = sheet.querySelector('#trip-body');
   const handle = sheet.querySelector('.sheet-handle'), result = sheet.querySelector('.trip-result');
   const mapButtons = page.querySelectorAll('.hotspot, .guide-background');
   const pickers = Object.fromEntries([...sheet.querySelectorAll('[data-picker]')].map(button => [button.dataset.picker, button]));
   const lists = Object.fromEntries(Object.keys(pickers).map(k => [k, sheet.querySelector('#choices-' + k)]));
   const params = new URLSearchParams(location.search);
-  const mode = params.get('mode') === 'transit' ? 'transit' : 'road';
   const desktopLayout = matchMedia('(min-width: 900px)');
   syncMapLinks(page, mode, desktopLayout.matches);
-  const selected = Object.fromEntries(Object.keys(pickers).map(k => [k, ids.has(params.get(k)) ? params.get(k) : '']));
+  const selected = Object.fromEntries(Object.keys(pickers).map(k => {
+    const slug = townId(params.get(k));
+    return [k, ids.has(slug) ? slug : ''];
+  }));
   const extra = new Set((params.get('closed') || '').split(',').filter(id => !postedClosures.has(id) && roads.some(edge => edge.id === id)));
   const controller = new AbortController();
   const on = (el, type, callback) => el.addEventListener(type, callback, { signal: controller.signal });
@@ -138,8 +137,8 @@ export function setupDirections(page, artwork) {
 
   function save() {
     const url = new URL(location.href);
-    for (const [k, v] of Object.entries({ ...selected, mode: mode === 'transit' ? mode : '' })) {
-      if (v) url.searchParams.set(k, v);
+    for (const [k, v] of Object.entries(selected)) {
+      if (v) url.searchParams.set(k, publicSlug(v));
       else url.searchParams.delete(k);
     }
     history.replaceState(history.state, '', url);

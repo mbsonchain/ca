@@ -1,44 +1,52 @@
 import { mkdir, copyFile, cp, readFile, writeFile, rm } from 'node:fs/promises';
-import { places } from '../places.js';
 import { renderTown, escape } from '../town-page.js';
 import { renderAtlas } from '../atlas.js';
 import { homeClock } from '../countdown.js';
-import { interviewPath, renderInterviewPage } from '../collection.js';
+import { renderInterviewPage } from '../collection.js';
+import { origin, pages, notFound, metadata } from '../site.js';
 
 // Rebuild generated output from scratch so removed pages and assets cannot ship.
 await rm('dist', { recursive: true, force: true });
-await mkdir('dist/travel-guide', { recursive: true });
-await mkdir('dist/visit-conamore', { recursive: true });
-for (const file of ['app.js', 'atlas.js', 'places.js', 'collection.js', 'article.js', 'map-labels.js', 'place-cards.js', 'countdown.js', 'road-network.js', 'routes.js', 'transit.js', 'town-page.js', 'directions.js', 'directions-view.js', 'map-gestures.js', 'styles.css', 'mobile-preview.html', 'desktop-preview.html']) await copyFile(file, `dist/${file}`);
+await mkdir('dist/travel', { recursive: true });
+await mkdir('dist/visit', { recursive: true });
+for (const file of ['app.js', 'site.js', 'atlas.js', 'places.js', 'collection.js', 'article.js', 'map-labels.js', 'place-cards.js', 'countdown.js', 'road-network.js', 'routes.js', 'transit.js', 'town-page.js', 'directions.js', 'directions-view.js', 'map-gestures.js', 'styles.css', 'mobile-preview.html', 'desktop-preview.html']) await copyFile(file, `dist/${file}`);
 await cp('assets', 'dist/assets', { recursive: true });
 const html = await readFile('index.html', 'utf8');
-const staticAtlas = (shell, home) => shell.replace('<body>', '<body class="fixed-map-page">')
-  .replace('<main id="main" tabindex="-1"></main>', () => `<main id="main" tabindex="-1">${renderAtlas(home)}</main>`);
-await writeFile('dist/index.html', staticAtlas(html, true)
-  .replace('<footer class="site-footer">', '<footer class="site-footer">' + homeClock));
-const pages = [
-  { slug: 'travel-guide', title: 'Travel guide', guide: true },
-  { slug: 'travel-guide/territories', title: 'Travel guide', guide: true },
-  { slug: 'visit-conamore', title: 'Interview', interview: true },
-  { slug: interviewPath.slice(1), title: 'Interview', interview: true },
-  ...places.map(p => ({ slug: `travel-guide/${p.slug}`, title: p.name, place: p })),
-  { slug: '404', title: 'Not found' },
-];
-for (const page of pages) {
-  let content = html.replace('<title>CONAMORE</title>', `<title>${escape(page.title)} — CONAMORE</title>`);
-  if (page.guide) {
-    content = staticAtlas(content, false).replace('data-nav="guide"', 'data-nav="guide" aria-current="page"');
+
+function head(path, page) {
+  const meta = metadata(path, page);
+  return [
+    `<title>${escape(meta.title)}</title>`,
+    `<link rel="canonical" href="${escape(meta.url)}">`,
+    ...Object.entries(meta.names).map(([name, value]) => `<meta name="${name}" content="${escape(value)}">`),
+    ...Object.entries(meta.properties).map(([name, value]) => `<meta property="${name}" content="${escape(value)}">`),
+  ].join('\n  ');
+}
+
+for (const [path, page] of [...pages, ['/404', notFound]]) {
+  let content = html.replace('<!-- page metadata -->', () => head(path, page));
+  if (page.home || page.mode) {
+    content = content.replace('<body>', '<body class="fixed-map-page">')
+      .replace('<main id="main" tabindex="-1"></main>', () => `<main id="main" tabindex="-1">${renderAtlas(page.home, page.mode)}</main>`);
+    if (page.home) content = content.replace('<footer class="site-footer">', '<footer class="site-footer">' + homeClock);
   } else if (page.place) {
     content = content.replace('<main id="main" tabindex="-1"></main>',
-      `<main id="main" tabindex="-1" data-place="${page.place.slug}">${renderTown(page.place)}</main>`)
-      .replace('data-nav="guide"', 'data-nav="guide" aria-current="page"')
-      .replace('Welcome to CONAMORE. Explore the places, the map and the collection.', escape(page.place.intro));
+      () => `<main id="main" tabindex="-1" data-place="${page.place.slug}">${renderTown(page.place)}</main>`);
   } else if (page.interview) {
     content = content.replace('<body>', '<body class="collection-page">')
       .replace('<main id="main" tabindex="-1"></main>', () => `<main id="main" tabindex="-1">${renderInterviewPage()}</main>`)
       .replace('data-nav="collection"', 'data-nav="collection" aria-current="page"');
   }
+  if (page.mode || page.place) content = content.replace('data-nav="guide"', 'data-nav="guide" aria-current="page"');
   if (page.place || page.interview) content = content.replace(/<noscript>[\s\S]*?<\/noscript>/, '');
-  await writeFile(`dist/${page.slug}.html`, content);
+  await writeFile(`dist${path}.html`, content);
 }
-console.log(`Built CONAMORE with ${places.length} places and the collection.`);
+
+const urls = new Set(Array.from(pages, ([path, page]) => metadata(path, page).url));
+await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${Array.from(urls, url => `  <url><loc>${escape(url)}</loc></url>`).join('\n')}
+</urlset>
+`);
+await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
+console.log(`Built CONAMORE with ${pages.size} pages and ${urls.size} canonical URLs.`);

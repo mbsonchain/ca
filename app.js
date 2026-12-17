@@ -1,5 +1,6 @@
 import { mountAtlas } from './atlas.js';
-import { interviewPath, renderInterviewPage } from './collection.js';
+import { pages, notFound, metadata, normalizeMapUrl } from './site.js';
+import { renderInterviewPage } from './collection.js';
 import { setupMapLabels } from './map-labels.js';
 import { setupCards } from './place-cards.js';
 import { homeClock, startCountdown } from './countdown.js';
@@ -15,23 +16,31 @@ let guideLabelsVisible = false;
 function render({ focus = false } = {}) {
   cleanup();
   cleanup = () => {};
-  let path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
-  if (path === '/travel-guide/territories') {
-    path = '/travel-guide';
-    history.replaceState(history.state, '', path + location.search + location.hash);
+  const url = new URL(location.href);
+  url.pathname = url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/home';
+  normalizeMapUrl(url);
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+  const path = url.pathname;
+  const page = pages.get(path) || notFound;
+  const { home, mode, place, interview: isInterview } = page;
+  const meta = metadata(page === notFound ? '/404' : path, page);
+  document.title = meta.title;
+  document.querySelector('link[rel="canonical"]').href = meta.url;
+  for (const [name, value] of Object.entries(meta.names)) {
+    document.querySelector(`meta[name="${name}"]`).content = value;
   }
-  const home = path === '/';
-  if (path !== '/travel-guide') guideLabelsVisible = false;
-  const atlas = home || path === '/travel-guide' ? mountAtlas(main, home) : null;
+  for (const [key, value] of Object.entries(meta.properties)) {
+    document.querySelector(`meta[property="${key}"]`).content = value;
+  }
+  if (!mode) guideLabelsVisible = false;
+  const atlas = home || mode ? mountAtlas(main, home, mode) : null;
   document.body.classList.toggle('fixed-map-page', Boolean(atlas));
   if (atlas && !artwork) artwork = setupMapArtwork(atlas);
   if (!atlas && artwork) { artwork.dispose(); artwork = null; }
-  const isInterview = path === '/visit-conamore' || path === interviewPath;
-  document.body.classList.toggle('collection-page', isInterview);
+  document.body.classList.toggle('collection-page', Boolean(isInterview));
   let section = '';
   if (home) {
     artwork.show('home');
-    document.title = 'CONAMORE';
     const footer = document.querySelector('.site-footer');
     if (!footer.querySelector('.site-countdown')) footer.insertAdjacentHTML('afterbegin', homeClock);
     const clock = footer.querySelector('.site-countdown');
@@ -39,29 +48,24 @@ function render({ focus = false } = {}) {
     cleanup = () => { stopClock(); clock.remove(); };
   } else if (atlas) {
     section = 'guide';
-    document.title = 'Travel guide — CONAMORE';
     const cleanLabels = setupMapLabels(atlas, {
       visible: guideLabelsVisible,
       onChange: visible => { guideLabelsVisible = visible; },
     });
-    const directions = setupDirections(atlas, artwork);
+    const directions = setupDirections(atlas, artwork, mode);
     const cleanCards = setupCards(main, button => {
       const p = bySlug.get(button.dataset.place);
       return { title: p.name, intro: p.intro, eyebrow: p.region, url: placeUrl(p) };
     }, directions);
     cleanup = () => { cleanCards(); cleanLabels(); directions.dispose(); };
-  } else if (path.startsWith('/travel-guide/') && bySlug.has(path.split('/')[2]) && path.split('/').length === 3) {
+  } else if (place) {
     section = 'guide';
-    const place = bySlug.get(path.split('/')[2]);
-    document.title = `${place.name} — CONAMORE`;
     if (main.dataset.place !== place.slug) main.innerHTML = renderTown(place);
   } else if (isInterview) {
     section = 'collection';
-    document.title = 'Interview — CONAMORE';
     if (!main.querySelector('.interview-content')) main.innerHTML = renderInterviewPage();
   } else {
-    document.title = 'Not found — CONAMORE';
-    main.innerHTML = `${bar()}<section class="not-found"><h1>off the map.</h1><p><a href="/travel-guide">back to the travel guide →</a></p></section>`;
+    main.innerHTML = `${bar()}<section class="not-found"><h1>off the map.</h1><p><a href="/travel">back to the travel guide →</a></p></section>`;
   }
   main.removeAttribute('data-place');
   document.querySelectorAll('[data-nav]').forEach(a => {

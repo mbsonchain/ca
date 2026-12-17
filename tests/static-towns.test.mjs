@@ -2,17 +2,41 @@ import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { siteDescription, pages, normalizeMapUrl, origin } from '../site.js';
 import { places } from '../places.js';
-import { escape, renderTown } from '../town-page.js';
+import { escape, renderTown, placeUrl, bySlug } from '../town-page.js';
 import { interviewArticle, interviewPath } from '../collection.js';
 import { renderArticle } from '../article.js';
 
 test('towns and both interview URLs are static documents, and only home shows the countdown', async () => {
   execFileSync(process.execPath, ['scripts/build.mjs']);
   const read = path => readFile('dist/' + path + '.html', 'utf8');
-  const home = await read('index'), guide = await read('travel-guide');
-  const territories = await read('travel-guide/territories');
-  assert.equal(territories, guide);
+  const home = await read('home'), guide = await read('travel'), transit = await read('travel/transit');
+  assert.match(transit, /data-artwork="transit"/);
+  assert.match(transit, /data-view="transit" href="\/travel\/transit" aria-current="page"/);
+  assert.match(transit, /class="map-layer transit-layer">/);
+  assert.match(guide, /href="\/travel\/transit"/);
+  assert.equal(places.length + 5, pages.size);
+  assert.ok(pages.has('/travel/amore-point'));
+  const sitemap = await readFile('dist/sitemap.xml', 'utf8');
+  assert.equal(sitemap.match(/<loc>/g).length, pages.size - 1);
+  assert.ok(!sitemap.includes('/visit/conamore'));
+  for (const [path, page] of pages) {
+    const html = await read(path.slice(1));
+    const canonical = origin + (page.canonical || path);
+    assert.ok(sitemap.includes('<loc>' + canonical + '</loc>'));
+    assert.ok(html.includes('rel="canonical" href="' + canonical + '"'));
+    assert.ok(html.includes('property="og:url" content="' + canonical + '"'));
+    assert.ok(html.includes('property="og:image" content="' + origin + '/assets/share-flower.png"'));
+    assert.ok(html.includes('name="robots" content="index, follow"'));
+    assert.doesNotMatch(html, /noindex|nofollow|href="\/(travel-guide|visit-conamore)/);
+    const description = escape(page.description || siteDescription);
+    for (const field of ['og:description', 'twitter:description', 'description']) {
+      assert.ok(html.includes('"' + field + '" content="' + description + '"'));
+    }
+  }
+  assert.ok((await readFile('dist/robots.txt', 'utf8')).includes(origin + '/sitemap.xml'));
+  assert.ok((await read('travel/orangepoint')).includes('content="' + siteDescription + '"'));
   const menu = guide.match(/<nav class="map-modes"[^>]*>(.*?)<\/nav>/s)[1];
   assert.deepEqual([...menu.matchAll(/>([^<]+)<\/a>/g)].map(match => match[1]), ['driving', 'transit']);
   assert.match(menu, /data-view="road"[^>]*aria-current="page"/);
@@ -29,7 +53,7 @@ test('towns and both interview URLs are static documents, and only home shows th
   assert.match(home, /src="\/assets\/conamore-transit-terrain\.webp"[^>]*fetchpriority="high"/);
   const dotLayer = home.match(/<svg class="home-dots"[^>]*>(.*?)<\/svg>/s)[1];
   for (const slug of ['freetown-formal', 'island-formal']) {
-    await assert.rejects(read('travel-guide/' + slug), { code: 'ENOENT' });
+    await assert.rejects(read('travel/' + slug), { code: 'ENOENT' });
   }
   assert.equal((dotLayer.match(/<circle /g) || []).length, places.length);
   assert.doesNotMatch(dotLayer, /<(?:polyline|line|path|text)\b/);
@@ -41,7 +65,7 @@ test('towns and both interview URLs are static documents, and only home shows th
   assert.doesNotMatch(home, /class="hotspot"|class="trip-sheet"/);
   assert.match(guide, /class="guide-background"/);
   for (const place of places) {
-    const html = await read('travel-guide/' + place.slug);
+    const html = await read(placeUrl(place).slice(1));
     assert.ok(Number.isInteger(place.population) && place.population > 0);
     const area = place.populationArea ? ' (' + escape(place.populationArea) + ')' : '';
     const heading = html.match(/<header class="detail-heading">([\s\S]*?)<\/header>/)[1];
@@ -51,16 +75,16 @@ test('towns and both interview URLs are static documents, and only home shows th
       `<p>${escape(place.region)}</p>`,
     ]);
     assert.ok(html.includes(escape(place.detail)));
-    assert.ok(html.includes('name="description" content="' + escape(place.intro) + '"'));
+    assert.ok(html.includes('name="description" content="' + escape(place.intro === '404' ? siteDescription : place.intro) + '"'));
     assert.doesNotMatch(html, /<img\b|<picture\b|map-crop/);
     assert.doesNotMatch(html, /detail-directions|travel-guide\?to=|>Directions</i);
     assert.match(html, /<nav class="nearby" aria-label="Keep exploring">/);
     assert.doesNotMatch(html, /class="site-countdown"|Enable JavaScript/);
-    for (const nearby of place.nearby) assert.ok(html.includes('href="/travel-guide/' + nearby + '"'));
+    for (const nearby of place.nearby) assert.ok(html.includes('href="' + placeUrl(bySlug.get(nearby)) + '"'));
   }
   assert.doesNotMatch(guide, /class="site-countdown"/);
   const interview = renderArticle(interviewArticle, { highlightQuestions: false });
-  for (const slug of ['visit-conamore', interviewPath.slice(1)]) {
+  for (const slug of ['visit', interviewPath.slice(1)]) {
     const html = await read(slug);
     assert.ok(html.includes(interview));
     assert.equal((html.match(/class="article-exchange"/g) || []).length, 11);
@@ -95,4 +119,10 @@ test('the revised guide separates town stories from map travel notices', async (
   assert.match(stories.get('hollywood'), /VENEZIA/);
   assert.match(stories.get('santamore'), /Baia dei Santi/);
   assert.match(stories.get('sunset-cliffs'), /You can see the sun anytime\.$/);
+});
+
+test('legacy direction parameters retain endpoints, closures and anchors', () => {
+  const url = new URL('/travel?mode=transit&from=punto-damore&to=freeport&closed=test#main', origin);
+  normalizeMapUrl(url);
+  assert.equal(url.href, origin + '/travel/transit?from=amore-point&to=freeport&closed=test#main');
 });

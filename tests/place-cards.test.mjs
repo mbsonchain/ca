@@ -49,7 +49,7 @@ function fixture(t) {
   Object.assign(globalThis, { document, window: new EventTarget(), innerWidth: 390, innerHeight: 844 });
   const navigations = [];
   let directionsOpen = false;
-  const dispose = setupCards(main, () => ({ title: 'Freetown', eyebrow: 'the eastern island', intro: 'An island junction.', url: '/travel-guide/freetown', link: 'explore' }), {
+  const dispose = setupCards(main, () => ({ title: 'Freetown', eyebrow: 'the eastern island', intro: 'An island junction.', url: '/travel/freetown', link: 'explore' }), {
     isOpen: () => directionsOpen, station: () => '', onRefresh() {},
     openTo: slug => { directionsOpen = true; navigations.push(slug); },
   });
@@ -105,7 +105,7 @@ test('mouse hover still closes after leaving, and clicking pins both actions', t
   f.fire(f.hotspot, 'pointerdown', { pointerType: 'mouse' });
   f.fire(f.hotspot, 'click', { pointerType: 'mouse' });
   assert.equal(f.card.hidden, false);
-  assert.match(f.card.markup, /href="\/travel-guide\/freetown">Explore/);
+  assert.match(f.card.markup, /href="\/travel\/freetown">Explore/);
   assert.deepEqual(f.navigations, []);
   f.fire(f.card.directions, 'click');
   assert.deepEqual(f.navigations, ['freetown']);

@@ -37,7 +37,7 @@ function homeEntry(detail = 1) {
   lockMapGestures(root);
   function fire(type, fields = {}) {
     const event = new Event(type, { cancelable: true });
-    const target = { closest: selector => home ? selector === 'a[href="/travel-guide"]' : selector === '.guide-page' };
+    const target = { closest: selector => home ? selector === 'a[href="/travel"]' : selector === '.guide-page' };
     Object.defineProperty(event, 'target', { value: target });
     Object.assign(event, { clientX: 125, clientY: 150, button: 0, detail: 1, pointerType: 'mouse', ...fields });
     root.dispatchEvent(event);
