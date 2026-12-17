@@ -133,7 +133,7 @@ main:has(.detail) {
 .collection-wordmark { position: relative; width: var(--article-width); text-align: center; font: 900 clamp(42px, 7vw, 92px)/1 'articulat-heavy-cf', var(--sans); letter-spacing: -.045em; white-space: nowrap; }
 .collection-wordmark a { display: inline-block; padding-right: .045em; color: var(--ink); }
 .interview-header { width: var(--article-width); text-align: center; }
-.interview-deck { margin-top: clamp(16px, 2svh, 24px); font-size: var(--article-font-size); text-wrap: pretty; }
+.interview-deck { margin-top: clamp(16px, 2svh, 24px); font-size: var(--article-font-size); text-wrap: balance; }
 .interview-date { display: block; margin-top: 10px; font-size: 12px; }
 /* Static editorial content uses normal page flow, with no inner scroll region. */
 .collection-content { position: relative; width: var(--article-width); margin: 0; font: 400 var(--article-font-size)/1.75 var(--mono); overflow-wrap: anywhere; }
@@ -159,10 +159,7 @@ main:has(.detail) {
   .collection-page { --article-width: calc(100vw - 40px); }
   .collection { padding: 12px 20px calc(var(--footer-height) + 40px); }
   .collection-wordmark { font-size: 12.1vw; }
-  .interview-deck {
-    font: 400 12px/1.75 var(--mono);
-    text-wrap: balance;
-  }
+  .interview-deck { font: 400 12px/1.75 var(--mono); }
 }
 @media (max-height: 500px) {
   :root { --header-height: 48px; --footer-bottom: env(safe-area-inset-bottom, 0px); --footer-height: calc(68px + var(--footer-bottom)); --map-gutter: 16px; }
