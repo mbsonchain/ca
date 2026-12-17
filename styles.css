@@ -160,9 +160,8 @@ main:has(.detail) {
   .collection { padding: 12px 20px calc(var(--footer-height) + 40px); }
   .collection-wordmark { font-size: 12.1vw; }
   .interview-deck {
-    font: 400 13px/1.75 var(--mono);
-    text-align: start;
-    text-wrap: wrap;
+    font: 400 12px/1.75 var(--mono);
+    text-wrap: balance;
   }
 }
 @media (max-height: 500px) {
