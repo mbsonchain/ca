@@ -66,7 +66,11 @@ export const interviewArticle = {
 
 export function renderInterviewPage() {
   return `${bar()}<section class="collection" aria-label="Visit CONAMORE">
-    <h1 class="collection-wordmark"><a href="/" aria-label="CONAMORE — home">CONAMORE</a></h1>
+    <header class="interview-header">
+      <h1 class="collection-wordmark"><a href="/" aria-label="CONAMORE — home">CONAMORE</a></h1>
+      <p class="interview-deck">Matteo Salvadei drew a map of a place he sometimes finds without leaving his balcony.</p>
+      <p class="interview-date">Interview · <time datetime="2026-10-14">October 14, 2026</time></p>
+    </header>
     <article class="collection-content interview-content" aria-label="Full interview">
       ${renderArticle(interviewArticle, { highlightQuestions: false })}
     </article>

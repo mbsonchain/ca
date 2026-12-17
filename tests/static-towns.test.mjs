@@ -108,6 +108,10 @@ test('towns and both interview URLs are static documents, and only home shows th
   const interview = renderArticle(interviewArticle, { highlightQuestions: false });
   for (const slug of ['visit', interviewPath.slice(1)]) {
     const html = await read(slug);
+    const header = html.match(/<header class="interview-header">([\s\S]*?)<\/header>/);
+    assert.ok(header && header.index < html.indexOf(interview));
+    assert.match(header[1], /<h1 class="collection-wordmark">[\s\S]*<p class="interview-deck">[^<]+<\/p>/);
+    assert.match(header[1], /<time datetime="2026-10-14">October 14, 2026<\/time>/);
     assert.ok(html.includes(interview));
     assert.equal((html.match(/class="article-exchange"/g) || []).length, 11);
     assert.doesNotMatch(html, /class="site-countdown"|collection-introduction|interview-invitation|interview-return|Enable JavaScript/);
