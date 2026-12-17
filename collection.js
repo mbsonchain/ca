@@ -24,7 +24,7 @@ export const interviewArticle = {
     {
       "type": "qa",
       "question": "DF: The artists you’re naming have such distinct voices, yet you describe what they share as surrender. Giving yourself up doesn’t necessarily mean disappearing from the work. What part of yourself have you had to set aside to make CONAMORE? What part have you had to learn to trust?",
-      "answer": "MS: Surrender is an interesting way to put it. I think I'm still in my own way. I'm just trying and learning. I think the conscious attempt to learn and love and all that puts me way ahead of where I was. I don't think there's an endpoint, that CONAMORE is ever made. It's a place."
+      "answer": "MS: Surrender is an interesting way to put it. I think I'm still in my own way. I'm just trying and learning. I fail almost every day. I think the conscious attempt to learn and love and all that puts me way ahead of where I was. I don't think there's an endpoint, that CONAMORE is ever made. It's a place."
     },
     {
       "type": "qa",
