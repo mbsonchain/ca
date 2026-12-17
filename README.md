@@ -2,7 +2,7 @@
 
 Map-based site for visitconamore.com. Static HTML, CSS and JavaScript; no dependencies or backend.
 
-- `/home` (also reached from `/`): supplied blank map on pure white, CONAMORE in Articulat Heavy CF at weight 900 with tight spacing, and Courier navigation. Both the map and title link to the guide. The shared header highlights home in pink; the map sits slightly lower, centered in the space between header and footer.
+- `/` serves the homepage. Older `/home` links open the same map and update to `/` in place. The supplied blank map appears on pure white, CONAMORE in Articulat Heavy CF at weight 900 with tight spacing, and Courier navigation. Both the map and title link to the guide. The shared header highlights home in pink; the map sits slightly lower, centered in the space between header and footer.
 - `/travel` shows 20 towns. Click a town for Directions, Explore and its local departures. White space toggles the town names. Road directions include driving estimates, scheduled ferry crossings and posted closures. Rail and ferry directions use the Pacific timetable and include the next day's service when needed. Lines marked In progress appear on the map and in station notices.
 - Driving (`/travel`) and transit (`/travel/transit`) both show territory outlines. The former `/travel-guide/territories` address opens the travel guide.
 - `/travel/<place>` serves an Explore page with a centered name, population and region, the full story and centered links to nearby places. Directions remain available on the map.

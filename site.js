@@ -11,7 +11,7 @@ const interview = {
 
 // One source for build-time HTML, the sitemap and navigation without a page reload.
 export const pages = new Map([
-  ['/home', {
+  ['/', {
     title: 'CONAMORE',
     home: true,
   }],
@@ -33,8 +33,11 @@ export const pages = new Map([
 ]);
 export const notFound = { title: 'Not found - CONAMORE', description: 'off the map.' };
 
-// Old directions links may still contain mode=transit after the server redirects.
-export function normalizeMapUrl(url) {
+export function normalizePageUrl(url) {
+  url.pathname = url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+  if (url.pathname === '/home' || url.pathname === '/index') url.pathname = '/';
+
+  // Old directions links may still contain mode=transit after the server redirects.
   if (url.pathname !== '/travel' && url.pathname !== '/travel/transit') return;
   if (url.searchParams.get('mode') === 'transit') url.pathname = '/travel/transit';
   url.searchParams.delete('mode');

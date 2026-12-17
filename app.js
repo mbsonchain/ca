@@ -1,5 +1,5 @@
 import { mountAtlas } from './atlas.js';
-import { pages, notFound, metadata, normalizeMapUrl } from './site.js';
+import { pages, notFound, metadata, normalizePageUrl } from './site.js';
 import { renderInterviewPage } from './collection.js';
 import { setupMapLabels } from './map-labels.js';
 import { setupCards } from './place-cards.js';
@@ -17,8 +17,7 @@ function render({ focus = false } = {}) {
   cleanup();
   cleanup = () => {};
   const url = new URL(location.href);
-  url.pathname = url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/home';
-  normalizeMapUrl(url);
+  normalizePageUrl(url);
   if (url.href !== location.href) history.replaceState(history.state, '', url);
   const path = url.pathname;
   const page = pages.get(path) || notFound;

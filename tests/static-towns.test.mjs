@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { siteDescription, pages, normalizeMapUrl, origin } from '../site.js';
+import { siteDescription, pages, normalizePageUrl, origin } from '../site.js';
 import { places } from '../places.js';
 import { escape, renderTown, placeUrl, bySlug, publicSlug, townId } from '../town-page.js';
 import { interviewArticle, interviewPath } from '../collection.js';
@@ -20,7 +20,12 @@ function checkStory(html, place) {
 test('towns and both interview URLs are static documents, and only home shows the countdown', async () => {
   execFileSync(process.execPath, ['scripts/build.mjs']);
   const read = path => readFile('dist/' + path + '.html', 'utf8');
-  const home = await read('home'), guide = await read('travel'), transit = await read('travel/transit');
+  const home = await read('index'), guide = await read('travel'), transit = await read('travel/transit');
+  assert.equal(await read('home'), home);
+  assert.ok(pages.get('/')?.home);
+  assert.ok(home.includes('href="/" aria-current="page">home</a>'));
+  assert.ok(home.includes('href="https://desertformal.com/"'));
+  assert.ok(home.includes('href="https://www.strikeout.us/"'));
   assert.match(transit, /data-artwork="transit"/);
   assert.match(transit, /data-view="transit" href="\/travel\/transit" aria-current="page"/);
   assert.match(transit, /class="map-layer transit-layer">/);
@@ -30,10 +35,12 @@ test('towns and both interview URLs are static documents, and only home shows th
   const sitemap = await readFile('dist/sitemap.xml', 'utf8');
   assert.equal(sitemap.match(/<loc>/g).length, pages.size - 1);
   assert.ok(!sitemap.includes('/visit/conamore'));
+  assert.ok(!sitemap.includes('/home'));
   for (const [path, page] of pages) {
-    const html = await read(path.slice(1));
+    const html = await read(path.slice(1) || 'index');
+    assert.doesNotMatch(html, /href="[^"]*\/home"/);
     assert.ok(html.includes('<title>' + escape(page.title) + '</title>'));
-    if (path === '/home') assert.equal(page.title, 'CONAMORE');
+    if (path === '/') assert.equal(page.title, 'CONAMORE');
     else assert.match(page.title, / - CONAMORE$/);
     const canonical = origin + (page.canonical || path);
     assert.ok(sitemap.includes('<loc>' + canonical + '</loc>'));
@@ -138,8 +145,16 @@ test('the revised guide separates town stories from map travel notices', async (
   assert.match(stories.get('sunset-cliffs'), /You can see the sun anytime\.$/);
 });
 
+test('old homepage links retain their query and anchor at the domain root', () => {
+  for (const path of ['/', '/home', '/home/', '/home.html', '/index.html']) {
+    const url = new URL(path + '?utm_source=link#main', origin);
+    normalizePageUrl(url);
+    assert.equal(url.href, origin + '/?utm_source=link#main');
+  }
+});
+
 test('legacy direction parameters retain endpoints, closures and anchors', () => {
   const url = new URL('/travel?mode=transit&from=punto-damore&to=freeport&closed=test#main', origin);
-  normalizeMapUrl(url);
+  normalizePageUrl(url);
   assert.equal(url.href, origin + '/travel/transit?from=amore-point&to=freeport&closed=test#main');
 });

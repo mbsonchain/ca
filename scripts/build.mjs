@@ -39,7 +39,9 @@ for (const [path, page] of [...pages, ['/404', notFound]]) {
   }
   if (page.mode || page.place) content = content.replace('data-nav="guide"', 'data-nav="guide" aria-current="page"');
   if (page.place || page.interview) content = content.replace(/<noscript>[\s\S]*?<\/noscript>/, '');
-  await writeFile(`dist${path}.html`, content);
+  await writeFile(`dist${page.home ? '/index' : path}.html`, content);
+  // A redirect back to / would loop for browsers caching the former / → /home redirect.
+  if (page.home) await writeFile('dist/home.html', content);
 }
 
 const urls = new Set(Array.from(pages, ([path, page]) => metadata(path, page).url));

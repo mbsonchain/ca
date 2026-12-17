@@ -68,7 +68,7 @@ export function mountAtlas(main, home, mode) {
     page.querySelector('.atlas-tools').innerHTML = home ? '' : guideTools(mode);
     page.querySelector('.atlas-actions').innerHTML = home ? homeActions : guideActions;
     page.querySelector('.transit-layer img').alt = home ? homeDescription : transitDescription;
-    const homeLink = main.querySelector('.page-bar a[href="/home"]');
+    const homeLink = main.querySelector('.page-bar a[href="/"]');
     if (home) homeLink.setAttribute('aria-current', 'page');
     else homeLink.removeAttribute('aria-current');
   }

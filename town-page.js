@@ -14,7 +14,7 @@ export const escape = value => String(value).replace(/[&<>"']/g, c => ({
 export const directionName = value => value === 'US City' ? '<span class="place-initials">US</span> City' : escape(value);
 
 export function bar({ home = false } = {}) {
-  return `<header class="page-bar"><nav aria-label="Site navigation"><a href="/home"${home ? ' aria-current="page"' : ''}>home</a><a href="https://desertformal.com/home">FORMAL</a><a href="https://www.strikeout.us/home">strikeout</a></nav></header>`;
+  return `<header class="page-bar"><nav aria-label="Site navigation"><a href="/"${home ? ' aria-current="page"' : ''}>home</a><a href="https://desertformal.com/">FORMAL</a><a href="https://www.strikeout.us/">strikeout</a></nav></header>`;
 }
 
 export function renderTown(place) {

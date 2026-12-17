@@ -14,7 +14,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(308, { Location: destination.replace(':town', match[1]) + url.search }).end();
       return;
     }
-    let path = resolve(root, `.${pathname}`);
+    let path = resolve(root, pathname === '/' ? 'index.html' : `.${pathname}`);
     if (!path.startsWith(root + sep)) { res.writeHead(403).end(); return; }
     if (!extname(path)) path += '.html';
     let status = 200;

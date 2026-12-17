@@ -4,7 +4,6 @@
   "framework": null,
   "cleanUrls": true,
   "redirects": [
-    { "source": "/", "destination": "/home", "permanent": true },
     { "source": "/visit-conamore", "destination": "/visit", "permanent": true },
     { "source": "/visit-conamore/conamore-is-a-place", "destination": "/visit/conamore", "permanent": true },
     { "source": "/travel-guide", "has": [{ "type": "query", "key": "mode", "value": "transit" }], "destination": "/travel/transit", "permanent": true },
