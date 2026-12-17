@@ -230,19 +230,20 @@ body:has(.atlas-page), body:has(.detail) { --footer-height: calc(46px + var(--fo
 @media (max-width: 500px) {
   /* Keep the heading and links in place while the story gets its own side margins. */
   .detail { width: 100%; padding-inline: var(--gutter); overflow-x: hidden; }
-  .detail-story { margin-inline: calc(clamp(14px, 4.5vw, 20px) - var(--gutter)); }
+  .detail-story { margin-inline: calc(clamp(15px, 4.9vw, 22px) - var(--gutter)); }
 }
 @media (max-width: 640px) {
-  /* Group the story with its heading and leave a clearer break before navigation. */
-  .detail-copy { row-gap: clamp(6px, 1.1svh, 12px); }
+  /* The same grid gap centers the whole story between the region and the links. */
+  .detail-copy { row-gap: clamp(6px, 1.5svh, 16px); }
   .detail-story p { display: block; }
-  .detail-story p + p { margin-top: .8em; }
-  .nearby { margin-top: clamp(7px, 1.7svh, 18px); }
+  .detail-story p + p { margin-top: 1.1em; }
+}
+@media (max-width: 375px) and (max-height: 810px), (max-width: 500px) and (max-height: 610px) {
+  .detail-story { line-height: clamp(1.24em, calc(2.4svh - 2px), 1.45em); }
 }
 @media (max-width: 375px) and (max-height: 810px) {
   .detail { padding-bottom: 6px; }
-  .detail-story { line-height: clamp(1.24em, calc(2.4svh - 2px), 1.45em); }
-  .detail-story p + p { margin-top: .55em; }
+  .detail-story p + p { margin-top: .75em; }
   .nearby { column-gap: 8px; }
 }
 @media (max-width: 340px) {
@@ -252,8 +253,7 @@ body:has(.atlas-page), body:has(.detail) { --footer-height: calc(46px + var(--fo
 @media (max-width: 340px) and (max-height: 610px) {
   .detail { padding-block: 3px; }
   .detail-copy { row-gap: 4px; }
-  .detail-story { margin-inline: -1px; }
-  .nearby { margin-top: 5px; }
+  .detail-story { margin-inline: 0; }
 }
 
 .route-overlay, .home-dots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
