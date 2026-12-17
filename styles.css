@@ -352,10 +352,25 @@ body:has(.trip-sheet:not([hidden])) .site-footer { display: none; }
 @media (max-width: 760px) and (min-height: 501px) {
   :root { --atlas-control-top: 0px; }
   .atlas-page { --atlas-top-gap: 84px; }
-  :root[data-instagram] .atlas-page > .map-stage { top: max(-12px, -1.6svh); }
   .map-tools { left: 50%; transform: translateX(-50%); display: grid; justify-items: center; }
   .site-countdown { left: 50%; transform: translateX(-50%); }
   .map-modes { white-space: nowrap; }
+
+  /* Transfer space from above the map to below the links. The map keeps
+     its dimensions, and the footer reserves space on text pages too. */
+  :root[data-instagram] {
+    --ig-lift: clamp(20px, 3.8svh, 28px);
+    --header-height: 44px;
+    --footer-bottom: calc(max(3px, env(safe-area-inset-bottom, 0px)) + var(--ig-lift));
+  }
+  :root[data-instagram] .atlas-page { --atlas-top-gap: calc(84px + 20px - var(--ig-lift)); }
+  :root[data-instagram] .detail-copy { --title-drop: min(1svh, 8px); }
+}
+@media (min-width: 641px) and (max-width: 760px) and (min-height: 501px) {
+  :root[data-instagram] {
+    --header-height: 52px;
+    --footer-bottom: calc(max(6px, env(safe-area-inset-bottom, 0px)) + var(--ig-lift));
+  }
 }
 @media (max-width: 760px) {
   .trip-sheet { left: 0; right: 0; width: 100%; max-height: min(62svh, calc(100svh - var(--header-height) - 50px)); padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
