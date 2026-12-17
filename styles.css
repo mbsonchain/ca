@@ -81,7 +81,11 @@ main:focus { outline: 0; }
 .hotspot:focus-visible { outline-offset: 0; border-radius: 50%; }
 .place-card { position: fixed; z-index: 40; width: 260px; max-height: min(52svh, 410px); overflow-y: auto; border: 1px solid var(--ink); background: #fff; padding: 18px; display: flex; flex-direction: column; gap: 8px; pointer-events: auto; }
 .place-card .eyebrow { font-size: 9px; }
-.place-card h2 { font: 900 25px/1.05 var(--sans); }
+.place-card h2, .detail h1 {
+  font: 900 25px/1 'articulat-heavy-cf', var(--sans);
+  text-transform: uppercase; letter-spacing: -.045em; padding-right: .045em;
+  text-wrap: balance; overflow-wrap: anywhere;
+}
 .place-card p { font-size: 11px; line-height: 1.6; }
 .card-close { position: absolute; right: 0; top: 0; width: 32px; height: 32px; font-size: 18px; }
 html:has(.detail), body:has(.detail) { height: 100svh; overflow: hidden; overscroll-behavior: none; }
@@ -113,11 +117,7 @@ main:has(.detail) {
   align-content: space-evenly; text-align: center;
 }
 .detail-heading { font-size: 13px; line-height: 1.6; }
-.detail h1 {
-  font: 900 min(12.2cqi, 9svh, 84px)/1 'articulat-heavy-cf', var(--sans);
-  text-transform: uppercase; letter-spacing: -.045em; padding-right: .045em;
-  margin-bottom: 14px; text-wrap: balance; overflow-wrap: anywhere;
-}
+.detail h1 { font-size: min(12.2cqi, 9svh, 84px); margin-bottom: 14px; }
 .population { font-weight: bold; font-variant-numeric: tabular-nums; }
 .detail-story {
   font-size: 14px; line-height: clamp(1.55em, 2.85svh, 1.75em); text-wrap: pretty;
