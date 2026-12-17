@@ -3,7 +3,7 @@ import { setupCardDismissal } from './map-labels.js';
 import { escape } from './town-page.js';
 import { updateMarkup } from './directions-view.js';
 
-export function setupCards(main, getContent, directions) {
+export function setupCards(main, getContent, directions, { initialPlace, onLeavePlace } = {}) {
   const card = document.createElement('aside');
   card.id = 'place-card';
   card.className = 'place-card';
@@ -22,12 +22,20 @@ export function setupCards(main, getContent, directions) {
     button.focus({ preventScroll: true });
     suppressedFocus = false;
   }
+  function releaseMarker() {
+    if (!active) return;
+    active.setAttribute('aria-expanded', 'false');
+    if (active.dataset.place === initialPlace) {
+      initialPlace = null;
+      onLeavePlace?.();
+    }
+    active = null;
+  }
   function close({ restoreFocus = false } = {}) {
     cancelClose();
     const old = active;
-    active?.setAttribute('aria-expanded', 'false');
+    releaseMarker();
     card.hidden = true;
-    active = null;
     pinned = false;
     if (restoreFocus && old) focusMarker(old);
   }
@@ -59,7 +67,7 @@ export function setupCards(main, getContent, directions) {
     cancelClose();
     pinned = active === button ? pinned || pin : pin;
     if (active !== button) {
-      active?.setAttribute('aria-expanded', 'false');
+      releaseMarker();
       active = button;
       const item = getContent(button);
       card.innerHTML = `<button type="button" class="card-close" aria-label="Close preview">×</button>
@@ -101,6 +109,7 @@ export function setupCards(main, getContent, directions) {
     on(button, 'click', event => {
       if (show(button, true) && event.detail === 0) card.querySelector('.card-directions').focus();
     });
+    if (button.dataset.place === initialPlace) show(button, true);
   });
   on(card, 'pointerenter', cancelClose);
   on(card, 'pointerleave', event => { if (event.pointerType === 'mouse') scheduleClose(); });

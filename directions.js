@@ -44,9 +44,12 @@ export function directionsControls(mode = 'road') {
 
 // Carry the current trip across map views so returning to directions restores its stops.
 function syncMapLinks(page, view, desktop) {
+  const params = new URLSearchParams(location.search);
+  params.delete('place'); // Switching maps closes the current preview.
+  const query = params.toString();
   for (const link of page.querySelectorAll('.map-modes a')) {
     const path = mapViews.find(([id]) => id === link.dataset.view)[2];
-    link.setAttribute('href', path + location.search);
+    link.setAttribute('href', path + (query ? '?' + query : ''));
     if (link.dataset.view === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }

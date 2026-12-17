@@ -4,7 +4,7 @@ import { renderInterviewPage } from './collection.js';
 import { setupMapLabels } from './map-labels.js';
 import { setupCards } from './place-cards.js';
 import { homeClock, startCountdown } from './countdown.js';
-import { bar, bySlug, placeUrl, renderTown } from './town-page.js';
+import { bar, bySlug, placeUrl, renderTown, townId } from './town-page.js';
 import { setupDirections, setupMapArtwork } from './directions.js';
 import { lockMapGestures } from './map-gestures.js';
 
@@ -56,11 +56,19 @@ function render({ focus = false } = {}) {
     const cleanCards = setupCards(main, button => {
       const p = bySlug.get(button.dataset.place);
       return { title: p.name, intro: p.intro, eyebrow: p.region, url: placeUrl(p) };
-    }, directions);
+    }, directions, {
+      initialPlace: townId(url.searchParams.get('place')),
+      onLeavePlace() {
+        const current = new URL(location.href);
+        current.searchParams.delete('place');
+        history.replaceState(history.state, '', current);
+      },
+    });
     cleanup = () => { cleanCards(); cleanLabels(); directions.dispose(); };
   } else if (place) {
     section = 'guide';
     if (main.dataset.place !== place.slug) main.innerHTML = renderTown(place);
+    if (history.state?.fromTransit) main.querySelector('.detail-heading a').pathname = '/travel/transit';
   } else if (isInterview) {
     section = 'collection';
     if (!main.querySelector('.interview-content')) main.innerHTML = renderInterviewPage();
@@ -72,12 +80,15 @@ function render({ focus = false } = {}) {
     if (a.dataset.nav === section) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  if (focus) main.focus({ preventScroll: true });
+  if (focus) (main.querySelector('.hotspot[aria-expanded="true"]') || main).focus({ preventScroll: true });
 }
 
 function navigate(url) {
+  // Follow the original map view through Explore and subsequent nearby-town links.
+  const fromTransit = pages.get(url.pathname)?.place &&
+    (history.state?.fromTransit || pages.get(location.pathname)?.mode === 'transit');
   history.replaceState({ ...history.state, scroll: scrollY }, '', location.href);
-  history.pushState({}, '', url);
+  history.pushState(fromTransit ? { fromTransit } : {}, '', url);
   render({ focus: true });
   window.scrollTo(0, 0);
 }
@@ -90,7 +101,7 @@ document.addEventListener('click', event => {
   if (link.matches('.map-modes [aria-current="page"]')) return;
   const mapView = link.dataset.view;
   const flower = link.dataset.flower;
-  navigate(url.pathname + url.search);
+  navigate(url);
   if (mapView) {
     const control = flower ? `[data-flower="${flower}"]` : '.map-modes [aria-current]';
     main.querySelector(control)?.focus({ preventScroll: true });

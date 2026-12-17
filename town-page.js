@@ -26,7 +26,7 @@ export function renderTown(place) {
     <article class="detail">
       <div class="detail-copy">
         <header class="detail-heading">
-          <h1>${escape(place.name)}</h1>
+          <h1><a href="/travel?place=${encodeURIComponent(publicSlug(place.slug))}" title="Show on map">${escape(place.name)}</a></h1>
           <p class="population">Population ${population}${area}</p>
           <p>${escape(place.region)}</p>
         </header>

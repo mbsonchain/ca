@@ -105,9 +105,11 @@ main:has(.detail) {
 }
 .detail-copy {
   --story-gap: clamp(26px, calc(14svh - 80px), 56px);
+  --title-drop: min(3svh, var(--story-gap), 30px);
   display: grid; height: 100%; grid-template-columns: minmax(0, 1fr);
-  /* Center the story between the region and the nearby links, regardless of their heights. */
-  grid-template-rows: repeat(3, max-content); row-gap: var(--story-gap);
+  /* Take half the title's offset from each gap so the nearby links stay put. */
+  padding-top: var(--title-drop);
+  grid-template-rows: repeat(3, max-content); row-gap: calc(var(--story-gap) - var(--title-drop) / 2);
   align-content: space-evenly; text-align: center;
 }
 .detail-heading { font-size: 13px; line-height: 1.6; }

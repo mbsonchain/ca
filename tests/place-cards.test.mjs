@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setupCards } from '../place-cards.js';
 
-function fixture(t) {
+function fixture(t, initialPlace) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const previous = Object.fromEntries(['document', 'window', 'innerWidth', 'innerHeight'].map(key => [key, globalThis[key]]));
   t.after(() => Object.assign(globalThis, previous));
@@ -48,11 +48,12 @@ function fixture(t) {
   document.querySelector = () => ({ getBoundingClientRect: () => ({ top: 768 }) });
   Object.assign(globalThis, { document, window: new EventTarget(), innerWidth: 390, innerHeight: 844 });
   const navigations = [];
+  const onLeavePlace = t.mock.fn();
   let directionsOpen = false;
   const dispose = setupCards(main, () => ({ title: 'Freetown', eyebrow: 'the eastern island', intro: 'An island junction.', url: '/travel/freetown', link: 'explore' }), {
     isOpen: () => directionsOpen, station: () => '', onRefresh() {},
     openTo: slug => { directionsOpen = true; navigations.push(slug); },
-  });
+  }, { initialPlace, onLeavePlace });
   t.after(dispose);
   function fire(target, type, fields = {}) {
     const event = new Event(type, { cancelable: true });
@@ -66,8 +67,36 @@ function fixture(t) {
     document.dispatchEvent(event);
     return event;
   }
-  return { card, hotspot, document, fire, outside, navigations, closeDirections() { directionsOpen = false; } };
+  return { card, hotspot, document, fire, outside, navigations, onLeavePlace, closeDirections() { directionsOpen = false; } };
 }
+
+test('a city title opens and pins the matching preview until it is dismissed', t => {
+  const f = fixture(t, 'freetown');
+  assert.equal(f.hotspot.attrs['aria-expanded'], 'true');
+  assert.match(f.card.markup, /<h2>Freetown<\/h2>/);
+  f.hotspot.focus();
+  f.fire(f.hotspot, 'blur');
+  f.fire(f.hotspot, 'pointerleave', { pointerType: 'mouse' });
+  t.mock.timers.tick(1000);
+  assert.equal(f.card.hidden, false);
+  assert.deepEqual(f.navigations, []);
+  f.fire(f.card.closeControl, 'click');
+  assert.equal(f.card.hidden, true);
+  assert.equal(f.hotspot.attrs['aria-expanded'], 'false');
+  assert.equal(f.onLeavePlace.mock.callCount(), 1);
+  f.fire(f.hotspot, 'click');
+  f.fire(f.card.closeControl, 'click');
+  assert.equal(f.onLeavePlace.mock.callCount(), 1);
+});
+
+test('an unknown city leaves the guide unselected and usable', t => {
+  const f = fixture(t, 'unknown');
+  assert.equal(f.card.hidden, true);
+  f.fire(f.hotspot, 'click');
+  assert.equal(f.card.hidden, false);
+  assert.equal(f.hotspot.attrs['aria-expanded'], 'true');
+  assert.equal(f.onLeavePlace.mock.callCount(), 0);
+});
 
 for (const pointerType of ['touch', 'pen']) {
   test(`${pointerType} card survives finger lift and blur until the dismissal tap finishes`, t => {
