@@ -133,8 +133,7 @@ main:has(.detail) {
 .collection-wordmark { position: relative; width: var(--article-width); text-align: center; font: 900 clamp(42px, 7vw, 92px)/1 'articulat-heavy-cf', var(--sans); letter-spacing: -.045em; white-space: nowrap; }
 .collection-wordmark a { display: inline-block; padding-right: .045em; color: var(--ink); }
 .interview-header { width: var(--article-width); text-align: center; }
-.interview-deck { max-width: 56ch; margin: clamp(16px, 2svh, 24px) auto 0; font-size: var(--article-font-size); text-wrap: balance; }
-.interview-deck span { display: inline-block; }
+.interview-deck { margin-top: clamp(16px, 2svh, 24px); font-size: var(--article-font-size); text-wrap: pretty; }
 .interview-date { display: block; margin-top: 10px; font-size: 12px; }
 /* Static editorial content uses normal page flow, with no inner scroll region. */
 .collection-content { position: relative; width: var(--article-width); margin: 0; font: 400 var(--article-font-size)/1.75 var(--mono); overflow-wrap: anywhere; }
