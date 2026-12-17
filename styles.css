@@ -135,26 +135,6 @@ main:has(.detail) {
 .interview-header { width: var(--article-width); text-align: center; }
 .interview-deck { margin-top: clamp(16px, 2svh, 24px); font-size: var(--article-font-size); text-wrap: balance; }
 .interview-date { display: block; margin-top: 10px; font-size: 12px; }
-.interview-flowers {
-  position: fixed; inset: var(--header-height) 0 var(--footer-height);
-  pointer-events: none; overflow: hidden; z-index: 1;
-}
-.interview-flowers img {
-  /* Size and place each flower inside the free space beside the article. */
-  --gutter: calc((100% - var(--article-width)) / 2);
-  --diameter: min(calc(min(var(--gutter), 200px) * var(--scale)), calc((100svh - var(--header-height) - var(--footer-height)) * .2));
-  --inset: calc((var(--gutter) - var(--diameter)) * var(--across));
-  position: absolute; width: var(--diameter); aspect-ratio: 1;
-  transform: translateY(-50%) rotate(var(--tilt));
-}
-.interview-flowers img:nth-child(odd) { left: var(--inset); }
-.interview-flowers img:nth-child(even) { right: var(--inset); }
-@media (prefers-reduced-motion: no-preference) {
-  .interview-flowers img { animation: bloom 280ms cubic-bezier(.2,.8,.35,1.15) backwards; }
-  @keyframes bloom {
-    from { opacity: 0; transform: translateY(-50%) rotate(0deg) scale(.5); }
-  }
-}
 /* Static editorial content uses normal page flow, with no inner scroll region. */
 .collection-content { position: relative; width: var(--article-width); margin: 0; font: 400 var(--article-font-size)/1.75 var(--mono); overflow-wrap: anywhere; }
 .collection-content p { margin-bottom: 1.2em; }
@@ -179,7 +159,7 @@ main:has(.detail) {
   .collection-page { --article-width: calc(100vw - 40px); }
   .collection { padding: 12px 20px calc(var(--footer-height) + 40px); }
   .collection-wordmark { font-size: 12.1vw; }
-  .interview-deck { font: 400 11px/1.75 var(--mono); color: #c63d88; }
+  .interview-deck { font: 400 12px/1.75 var(--mono); }
 }
 @media (max-height: 500px) {
   :root { --header-height: 48px; --footer-bottom: env(safe-area-inset-bottom, 0px); --footer-height: calc(68px + var(--footer-bottom)); --map-gutter: 16px; }
