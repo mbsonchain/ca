@@ -68,7 +68,8 @@ export function renderInterviewPage() {
   return `${bar()}<section class="collection" aria-label="Visit CONAMORE">
     <header class="interview-header">
       <h1 class="collection-wordmark"><a href="/" aria-label="CONAMORE — home">CONAMORE</a></h1>
-      <p class="interview-deck">In anticipation of CONAMORE, <span>Desert FORMAL</span> caught up with its architect, <span>Matteo Alessandro Salvadei,</span> at his apartment in <span>Rome, IT,</span> <span>on <time datetime="2026-10-14">October 14th, 2026</time>.</span></p>
+      <p class="interview-deck">In anticipation of CONAMORE, <span>Desert FORMAL</span> <span>caught up</span> with its architect, <span>Matteo Alessandro Salvadei,</span> <span>at his apartment in Rome,</span> <span>to talk about</span> <span>the extraordinary</span> <span>nature of ordinary things.</span></p>
+      <time class="interview-date" datetime="2026-10-14">October 14, 2026</time>
     </header>
     <article class="collection-content interview-content" aria-label="Full interview">
       ${renderArticle(interviewArticle, { highlightQuestions: false })}
