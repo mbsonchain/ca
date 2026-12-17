@@ -364,6 +364,7 @@ body:has(.trip-sheet:not([hidden])) .site-footer { display: none; }
     --footer-bottom: calc(max(3px, env(safe-area-inset-bottom, 0px)) + var(--ig-lift));
   }
   :root[data-instagram] .atlas-page { --atlas-top-gap: calc(84px + 20px - var(--ig-lift)); }
+  :root[data-instagram] .atlas-page.home > .map-stage { top: -4px; }
   :root[data-instagram] .detail-copy { --title-drop: min(1svh, 8px); }
 }
 @media (min-width: 641px) and (max-width: 760px) and (min-height: 501px) {
