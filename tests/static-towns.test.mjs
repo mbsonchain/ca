@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { places } from '../places.js';
+import { escape, renderTown } from '../town-page.js';
 import { interviewArticle, interviewPath } from '../collection.js';
 import { renderArticle } from '../article.js';
 
@@ -41,11 +42,19 @@ test('towns and both interview URLs are static documents, and only home shows th
   assert.match(guide, /class="guide-background"/);
   for (const place of places) {
     const html = await read('travel-guide/' + place.slug);
-    assert.ok(html.includes('<h1>' + place.name + '</h1>'));
-    assert.ok(html.includes(place.detail));
-    assert.ok(html.includes('name="description" content="' + place.intro + '"'));
+    assert.ok(Number.isInteger(place.population) && place.population > 0);
+    const area = place.populationArea ? ' (' + escape(place.populationArea) + ')' : '';
+    const heading = html.match(/<header class="detail-heading">([\s\S]*?)<\/header>/)[1];
+    assert.deepEqual(heading.trim().split(/\s*\n\s*/), [
+      `<h1>${escape(place.name)}</h1>`,
+      `<p class="population">Population ${place.population.toLocaleString('en-US')}${area}</p>`,
+      `<p>${escape(place.region)}</p>`,
+    ]);
+    assert.ok(html.includes(escape(place.detail)));
+    assert.ok(html.includes('name="description" content="' + escape(place.intro) + '"'));
     assert.doesNotMatch(html, /<img\b|<picture\b|map-crop/);
-    assert.ok(html.includes('href="/travel-guide?to=' + place.slug + '"'));
+    assert.doesNotMatch(html, /detail-directions|travel-guide\?to=|>Directions</i);
+    assert.match(html, /<nav class="nearby" aria-label="Keep exploring">/);
     assert.doesNotMatch(html, /class="site-countdown"|Enable JavaScript/);
     for (const nearby of place.nearby) assert.ok(html.includes('href="/travel-guide/' + nearby + '"'));
   }
@@ -61,7 +70,6 @@ test('towns and both interview URLs are static documents, and only home shows th
 
 test('the revised guide separates town stories from map travel notices', async () => {
   const { stationInfo } = await import('../directions-view.js');
-  const { renderTown, escape } = await import('../town-page.js');
   const revised = places.filter(place => place.notes);
   assert.equal(revised.length, 20);
   for (const place of revised) {
@@ -73,7 +81,11 @@ test('the revised guide separates town stories from map travel notices', async (
     assert.ok(card.includes(escape(place.notes)));
   }
   const stories = new Map(places.map(p => [p.slug, p.detail]));
-  assert.match(stories.get('freetown'), /The only thing moving is the water\.$/);
+  assert.match(stories.get('freetown'), /Time stops and the only thing that moves are the crashing waves\.$/);
+  assert.match(stories.get('sfida'), /they probably left the house yesterday/);
+  assert.equal(places.find(p => p.slug === 'punto-damore').name, 'Amore Point');
+  assert.equal(places.find(p => p.slug === 'freetown').population, 902220);
+  assert.equal(places.find(p => p.slug === 'us-city').population, 18216347);
   assert.match(stories.get('freeport'), /Established in 1977/);
   assert.match(stories.get('flowertown'), /Central Bay/);
   assert.match(stories.get('laketown'), /southern shore of Lake FORMAL/);

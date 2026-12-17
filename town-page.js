@@ -15,12 +15,19 @@ export function bar({ home = false } = {}) {
 }
 
 export function renderTown(place) {
+  const population = place.population.toLocaleString('en-US');
+  const area = place.populationArea ? ` (${escape(place.populationArea)})` : '';
   const nearby = place.nearby.map(slug => bySlug.get(slug)).map(other =>
     `<a href="${placeUrl(other)}">${escape(other.name)} →</a>`).join('');
   return `${bar()}<a class="map-back" href="/travel-guide">← travel guide</a>
     <article class="detail">
-      <div class="detail-copy"><p class="eyebrow">${escape(place.region)}</p><h1>${escape(place.name)}</h1><p>${escape(place.detail)}</p>
-        <a class="detail-directions" href="/travel-guide?to=${place.slug}">Directions</a>
+      <div class="detail-copy">
+        <header class="detail-heading">
+          <h1>${escape(place.name)}</h1>
+          <p class="population">Population ${population}${area}</p>
+          <p>${escape(place.region)}</p>
+        </header>
+        <p class="detail-story">${escape(place.detail)}</p>
         <nav class="nearby" aria-label="Keep exploring"><h2>keep exploring</h2>${nearby}</nav>
       </div>
     </article>`;
