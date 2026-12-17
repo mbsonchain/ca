@@ -4,7 +4,7 @@ import { bySlug, placeUrl, publicSlug } from './town-page.js';
 export const origin = 'https://www.visitconamore.com';
 export const siteDescription = 'Visit Today! Sponsored by the CONAMORE Board of Tourism.';
 const interview = {
-  title: 'Interview — CONAMORE',
+  title: 'Interview - CONAMORE',
   canonical: '/visit',
   interview: true,
 };
@@ -16,22 +16,22 @@ export const pages = new Map([
     home: true,
   }],
   ['/travel', {
-    title: 'Travel guide — CONAMORE',
+    title: 'Travel Guide - CONAMORE',
     mode: 'road',
   }],
   ['/travel/transit', {
-    title: 'Transit — CONAMORE',
+    title: 'Transit - CONAMORE',
     mode: 'transit',
   }],
   ['/visit', interview],
   [interviewPath, interview],
   ...Array.from(bySlug.values(), place => [placeUrl(place), {
-    title: place.name + ' — CONAMORE',
+    title: place.name + ' - CONAMORE',
     description: place.intro === '404' ? siteDescription : place.intro,
     place,
   }]),
 ]);
-export const notFound = { title: 'Not found — CONAMORE', description: 'off the map.' };
+export const notFound = { title: 'Not found - CONAMORE', description: 'off the map.' };
 
 // Old directions links may still contain mode=transit after the server redirects.
 export function normalizeMapUrl(url) {

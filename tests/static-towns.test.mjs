@@ -23,6 +23,9 @@ test('towns and both interview URLs are static documents, and only home shows th
   assert.ok(!sitemap.includes('/visit/conamore'));
   for (const [path, page] of pages) {
     const html = await read(path.slice(1));
+    assert.ok(html.includes('<title>' + escape(page.title) + '</title>'));
+    if (path === '/home') assert.equal(page.title, 'CONAMORE');
+    else assert.match(page.title, / - CONAMORE$/);
     const canonical = origin + (page.canonical || path);
     assert.ok(sitemap.includes('<loc>' + canonical + '</loc>'));
     assert.ok(html.includes('rel="canonical" href="' + canonical + '"'));
