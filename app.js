@@ -1,6 +1,6 @@
 import { mountAtlas } from './atlas.js';
 import { pages, notFound, metadata, normalizePageUrl } from './site.js';
-import { renderInterviewPage } from './collection.js';
+import { renderInterviewPage, setupInterviewFlowers } from './collection.js';
 import { setupMapLabels } from './map-labels.js';
 import { setupCards } from './place-cards.js';
 import { homeClock, startCountdown } from './countdown.js';
@@ -71,6 +71,7 @@ function render({ focus = false } = {}) {
   } else if (isInterview) {
     section = 'collection';
     if (!main.querySelector('.interview-content')) main.innerHTML = renderInterviewPage();
+    cleanup = setupInterviewFlowers();
   } else {
     main.innerHTML = `${bar()}<section class="not-found"><h1>off the map.</h1><p><a href="/travel">back to the travel guide →</a></p></section>`;
   }

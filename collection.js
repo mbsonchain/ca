@@ -64,6 +64,46 @@ export const interviewArticle = {
   ]
 };
 
+export function setupInterviewFlowers(root = document) {
+  const desktop = root.defaultView.matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
+  const layer = root.createElement('div');
+  layer.className = 'interview-flowers';
+  layer.setAttribute('aria-hidden', 'true');
+
+  function scatter(event) {
+    if (!desktop.matches || event.defaultPrevented || event.button !== 0 || event.pointerType === 'touch' ||
+        event.target.closest('a, button, input, textarea, select, [contenteditable]') ||
+        root.getSelection()?.isCollapsed === false) return;
+
+    // Alternate sides, with one flower in each third of each margin.
+    const start = Math.floor(Math.random() * 3);
+    const sizes = [0.78, 0.44, 0.6];
+    layer.replaceChildren(...Array.from({ length: 6 }, (_, index) => {
+      const flower = root.createElement('img');
+      flower.alt = '';
+      flower.src = '/assets/formal-primary-paper-flower.svg';
+      flower.style.top = `${(Math.floor(index / 2) + 0.36 + Math.random() * 0.28) / 3 * 100}%`;
+      flower.style.setProperty('--across', 0.18 + Math.random() * 0.64);
+      flower.style.setProperty('--scale', sizes[(index + start) % 3]);
+      flower.style.setProperty('--tilt', `${Math.random() * 44 - 22}deg`);
+      flower.style.animationDelay = `${index * 36}ms`;
+      return flower;
+    }));
+    root.body.append(layer);
+  }
+  const clear = () => layer.remove();
+  const onKey = event => { if (event.key === 'Escape') clear(); };
+  root.addEventListener('click', scatter);
+  root.addEventListener('keydown', onKey);
+  desktop.addEventListener('change', clear);
+  return () => {
+    root.removeEventListener('click', scatter);
+    root.removeEventListener('keydown', onKey);
+    desktop.removeEventListener('change', clear);
+    clear();
+  };
+}
+
 export function renderInterviewPage() {
   return `${bar()}<section class="collection" aria-label="Visit CONAMORE">
     <header class="interview-header">
