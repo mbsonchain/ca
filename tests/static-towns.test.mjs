@@ -13,7 +13,7 @@ function checkStory(html, place) {
   const paragraphs = [...story.matchAll(/<p>([^<]+)<\/p>/g)].map(match => match[1]);
   assert.ok(paragraphs.length >= 2 && paragraphs.length <= 3, place.name);
   assert.deepEqual(paragraphs, place.detail.split('\n\n').map(escape));
-  // The same HTML reads continuously on desktop.
+  // Keep the text intact when paragraph boundaries are stripped for copying.
   assert.equal(story.replace(/<\/?p>/g, ''), escape(place.detail.replaceAll('\n\n', ' ')));
 }
 
