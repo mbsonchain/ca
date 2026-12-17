@@ -21,6 +21,11 @@ test('towns and both interview URLs are static documents, and only home shows th
   execFileSync(process.execPath, ['scripts/build.mjs']);
   const read = path => readFile('dist/' + path + '.html', 'utf8');
   const home = await read('index'), guide = await read('travel'), transit = await read('travel/transit');
+  const bundle = guide.match(/src="(\/assets\/site-[0-9a-f]{16})\/app\.js"/)?.[1];
+  assert.ok(bundle, 'map code and styles need a shared build version');
+  for (const file of ['app.js', 'place-cards.js', 'town-page.js', 'places.js', 'styles.css']) {
+    assert.equal(await readFile(`dist${bundle}/${file}`, 'utf8'), await readFile(file, 'utf8'));
+  }
   assert.equal(await read('home'), home);
   assert.ok(pages.get('/')?.home);
   assert.ok(home.includes('href="/" aria-current="page">home</a>'));
@@ -38,6 +43,7 @@ test('towns and both interview URLs are static documents, and only home shows th
   assert.ok(!sitemap.includes('/home'));
   for (const [path, page] of pages) {
     const html = await read(path.slice(1) || 'index');
+    assert.ok(html.includes(`href="${bundle}/styles.css"`) && html.includes(`src="${bundle}/app.js"`), path);
     assert.doesNotMatch(html, /href="[^"]*\/home"/);
     assert.ok(html.includes('<title>' + escape(page.title) + '</title>'));
     if (path === '/') assert.equal(page.title, 'CONAMORE');

@@ -1,4 +1,5 @@
 import { mkdir, copyFile, cp, readFile, writeFile, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { renderTown, escape } from '../town-page.js';
 import { renderAtlas } from '../atlas.js';
 import { homeClock } from '../countdown.js';
@@ -9,9 +10,28 @@ import { origin, pages, notFound, metadata } from '../site.js';
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist/travel', { recursive: true });
 await mkdir('dist/visit', { recursive: true });
-for (const file of ['measurement.js', 'app.js', 'site.js', 'atlas.js', 'places.js', 'collection.js', 'article.js', 'map-labels.js', 'place-cards.js', 'countdown.js', 'road-network.js', 'routes.js', 'transit.js', 'town-page.js', 'directions.js', 'directions-view.js', 'map-gestures.js', 'styles.css', 'mobile-preview.html', 'desktop-preview.html']) await copyFile(file, `dist/${file}`);
+for (const file of ['measurement.js', 'mobile-preview.html', 'desktop-preview.html']) await copyFile(file, `dist/${file}`);
 await cp('assets', 'dist/assets', { recursive: true });
-const html = await readFile('index.html', 'utf8');
+
+// Relative module imports inherit the directory, so the cards, town data and
+// stylesheet all get new URLs together, including on entry through another page.
+const files = [
+  'app.js', 'site.js', 'atlas.js', 'places.js', 'collection.js', 'article.js',
+  'map-labels.js', 'place-cards.js', 'countdown.js', 'road-network.js', 'routes.js',
+  'transit.js', 'town-page.js', 'directions.js', 'directions-view.js', 'map-gestures.js', 'styles.css',
+];
+const hash = createHash('sha256');
+for (const file of files) hash.update(file).update(await readFile(file));
+const bundle = '/assets/site-' + hash.digest('hex').slice(0, 16);
+await mkdir(`dist${bundle}`, { recursive: true });
+for (const file of files) {
+  await copyFile(file, `dist${bundle}/${file}`);
+  // Previously served HTML can still request the original root paths.
+  await copyFile(file, `dist/${file}`);
+}
+const html = (await readFile('index.html', 'utf8'))
+  .replace('href="/styles.css"', `href="${bundle}/styles.css"`)
+  .replace('src="/app.js"', `src="${bundle}/app.js"`);
 
 function head(path, page) {
   const meta = metadata(path, page);
