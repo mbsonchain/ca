@@ -106,9 +106,11 @@ main:has(.detail) {
 .detail-copy {
   --story-gap: clamp(26px, calc(14svh - 80px), 56px);
   display: grid; height: 100%; grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 1fr max-content 1fr; text-align: center;
+  /* Center the story between the region and the nearby links, regardless of their heights. */
+  grid-template-rows: repeat(3, max-content); row-gap: var(--story-gap);
+  align-content: space-evenly; text-align: center;
 }
-.detail-heading { align-self: end; margin-bottom: var(--story-gap); font-size: 13px; line-height: 1.6; }
+.detail-heading { font-size: 13px; line-height: 1.6; }
 .detail h1 {
   font: 900 min(12.2cqi, 9svh, 84px)/1 'articulat-heavy-cf', var(--sans);
   text-transform: uppercase; letter-spacing: -.045em; padding-right: .045em;
@@ -118,7 +120,7 @@ main:has(.detail) {
 .detail-story {
   font-size: 14px; line-height: clamp(1.55em, 2.85svh, 1.75em); text-wrap: pretty;
 }
-.nearby { align-self: center; margin-top: var(--story-gap); display: flex; flex-wrap: wrap; justify-content: center; column-gap: 22px; }
+.nearby { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 22px; }
 .nearby h2 { flex-basis: 100%; font: inherit; margin-bottom: 5px; }
 .nearby a { display: inline-flex; align-items: center; min-height: 32px; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
 .nearby a:focus-visible { outline-offset: 0; }
@@ -223,11 +225,9 @@ body:has(.atlas-page), body:has(.detail) { --footer-height: calc(46px + var(--fo
   .nearby { column-gap: 10px; }
 }
 @media (max-width: 500px) {
-  /* Preserve the heading and link gutters. Only the story bleeds 1px per side. */
+  /* Keep the heading and links in place while the story gets its own side margins. */
   .detail { width: 100%; padding-inline: var(--gutter); overflow-x: hidden; }
-  .detail-story { margin-inline: calc(-1px - var(--gutter)); }
-  /* Share extra space equally on either side of the story, whatever its length. */
-  .detail-copy { grid-template-rows: repeat(3, max-content); align-content: space-evenly; }
+  .detail-story { margin-inline: calc(clamp(14px, 4.5vw, 20px) - var(--gutter)); }
 }
 
 .route-overlay, .home-dots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
