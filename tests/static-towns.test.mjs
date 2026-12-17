@@ -112,7 +112,7 @@ test('towns and both interview URLs are static documents, and only home shows th
     assert.ok(header && header.index < html.indexOf(interview));
     const deck = header[1].match(/<h1 class="collection-wordmark">[\s\S]*?<p class="interview-deck">([\s\S]*?)<\/p>/);
     assert.ok(deck);
-    assert.equal(deck[1].replace(/<[^>]+>/g, ''), 'In anticipation of CONAMORE, Desert FORMAL caught up with its architect, Matteo Alessandro Salvadei, at his apartment in Rome, to talk about the extraordinary nature of ordinary things.');
+    assert.equal(deck[1].replace(/<[^>]+>/g, ''), 'In anticipation of CONAMORE, Desert FORMAL caught up with its architect, Matteo Alessandro Salvadei, at his apartment in Rome, to talk about God, FORMAL, and the extraordinary nature of ordinary things.');
     assert.match(header[1], /<\/p>\s*<time class="interview-date" datetime="2026-10-14">October 14, 2026<\/time>/);
     assert.equal((header[1].match(/<time\b/g) || []).length, 1);
     assert.ok(html.includes(interview));

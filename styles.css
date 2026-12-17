@@ -159,7 +159,13 @@ main:has(.detail) {
   .collection-page { --article-width: calc(100vw - 40px); }
   .collection { padding: 12px 20px calc(var(--footer-height) + 40px); }
   .collection-wordmark { font-size: 12.1vw; }
-  .interview-deck { font-size: 13px; }
+  /* Aim for about 42 Courier characters per line to limit gaps between words. */
+  .interview-deck {
+    font-size: clamp(13px, calc(var(--article-width) / 25.5), 14px);
+    text-align: justify;
+    text-justify: inter-character;
+    text-align-last: center;
+  }
 }
 @media (max-height: 500px) {
   :root { --header-height: 48px; --footer-bottom: env(safe-area-inset-bottom, 0px); --footer-height: calc(68px + var(--footer-bottom)); --map-gutter: 16px; }

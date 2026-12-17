@@ -68,7 +68,7 @@ export function renderInterviewPage() {
   return `${bar()}<section class="collection" aria-label="Visit CONAMORE">
     <header class="interview-header">
       <h1 class="collection-wordmark"><a href="/" aria-label="CONAMORE — home">CONAMORE</a></h1>
-      <p class="interview-deck">In anticipation of CONAMORE, Desert FORMAL caught up with its architect, Matteo Alessandro Salvadei, at his apartment in Rome, to talk about the extraordinary nature of ordinary things.</p>
+      <p class="interview-deck">In anticipation of CONAMORE, Desert FORMAL caught up with its architect, Matteo Alessandro Salvadei, at his apartment in Rome, to talk about God, FORMAL, and the extraordinary nature of ordinary things.</p>
       <time class="interview-date" datetime="2026-10-14">October 14, 2026</time>
     </header>
     <article class="collection-content interview-content" aria-label="Full interview">
