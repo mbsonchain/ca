@@ -352,6 +352,7 @@ body:has(.trip-sheet:not([hidden])) .site-footer { display: none; }
 @media (max-width: 760px) and (min-height: 501px) {
   :root { --atlas-control-top: 0px; }
   .atlas-page { --atlas-top-gap: 84px; }
+  :root[data-instagram] .atlas-page > .map-stage { top: max(-12px, -1.6svh); }
   .map-tools { left: 50%; transform: translateX(-50%); display: grid; justify-items: center; }
   .site-countdown { left: 50%; transform: translateX(-50%); }
   .map-modes { white-space: nowrap; }

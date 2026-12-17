@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="google-site-verification" content="zE3VLEvxITwQep9cc2ts2PDIsSD8nRFFWJ10H0zzdCY" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // Only the in-app browser needs different spacing, even when links are shared.
+    {
+      const ua = navigator.userAgent;
+      if (/\bInstagram[ \/]\d+/i.test(ua) && /\b(?:iPhone|iPad|iPod|Android)\b/i.test(ua)) {
+        document.documentElement.setAttribute('data-instagram', '');
+      }
+    }
+  </script>
   <!-- page metadata -->
   <meta property="og:site_name" content="CONAMORE">
   <meta property="og:image" content="https://www.visitconamore.com/assets/share-flower.png">
