@@ -95,7 +95,7 @@ main:has(.detail) {
   grid-area: 2 / 1; align-self: start; justify-self: start; z-index: 1;
   display: inline-flex; align-items: center; min-height: 36px; margin: 0 32px; font-size: 11px;
 }
-/* Match the space above and below the article so its center is the screen center. */
+/* Keep the article centered between the fixed bars. */
 .detail {
   grid-area: 3 / 1; container-type: inline-size;
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
@@ -116,7 +116,6 @@ main:has(.detail) {
 }
 .population { font-weight: bold; font-variant-numeric: tabular-nums; }
 .detail-story {
-  width: min(100%, 68ch); margin-inline: auto; text-align: center;
   font-size: 14px; line-height: clamp(1.55em, 2.85svh, 1.75em); text-wrap: pretty;
 }
 .nearby { align-self: center; margin-top: var(--story-gap); display: flex; flex-wrap: wrap; justify-content: center; column-gap: 22px; }
@@ -179,7 +178,7 @@ body:has(.atlas-page), body:has(.detail) { --footer-height: calc(46px + var(--fo
   .map-back { min-height: var(--back-space); }
 }
 @media (max-width: 700px), (max-height: 760px) {
-  .detail { width: min(660px, calc(100% - 40px)); }
+  .detail { --gutter: 20px; width: min(660px, calc(100% - 2 * var(--gutter))); }
   .detail-copy { --story-gap: clamp(22px, calc(9svh - 44px), 36px); }
   .detail-heading { font-size: 12px; line-height: 1.45; }
   .detail h1 { font-size: min(12.2cqi, 8svh, 60px); margin-bottom: 10px; }
@@ -188,14 +187,13 @@ body:has(.atlas-page), body:has(.detail) { --footer-height: calc(46px + var(--fo
   .nearby a { min-height: 28px; }
 }
 @media (max-width: 500px) {
-  /* Limit the paragraph alone. The heading and nearby links keep their full width. */
-  .detail-story { width: min(40ch, 86vw); line-height: clamp(1.32em, calc(3svh - 7.3px), 1.5em); }
+  .detail-story { line-height: clamp(1.32em, calc(3svh - 7.3px), 1.5em); }
 }
 @media (max-height: 670px), (max-width: 500px) and (max-height: 810px), (max-width: 384px) {
   body:has(.detail) { --header-height: 44px; --footer-height: calc(40px + var(--footer-bottom)); }
   body:has(.detail) .site-footer nav { transform: none; }
   .map-back { min-height: 26px; }
-  .detail { width: min(700px, calc(100% - 32px)); }
+  .detail { --gutter: 16px; width: min(700px, calc(100% - 2 * var(--gutter))); }
   .detail-copy { --story-gap: clamp(12px, calc(16svh - 95px), 28px); }
   .detail h1 { font-size: min(12.2cqi, 7svh, 48px); margin-bottom: 7px; }
   .detail-story { font-size: 12px; line-height: clamp(1.32em, calc(2.4svh - 1px), 1.45em); }
@@ -211,7 +209,7 @@ body:has(.atlas-page), body:has(.detail) { --footer-height: calc(46px + var(--fo
   body:has(.detail) .page-bar a, body:has(.detail) .site-footer a { min-height: 30px; padding-block: 0; }
   main:has(.detail) { --back-space: 22px; }
   .map-back { min-height: 22px; }
-  .detail { width: min(820px, calc(100% - 24px)); }
+  .detail { --gutter: 12px; width: min(820px, calc(100% - 2 * var(--gutter))); }
   .detail-copy { --story-gap: 14px; }
   .detail-heading { font-size: 11px; line-height: 1.35; }
   .detail h1 { font-size: 32px; margin-bottom: 4px; }
@@ -223,6 +221,13 @@ body:has(.atlas-page), body:has(.detail) { --footer-height: calc(46px + var(--fo
   .detail h1 { font-size: 28px; }
   .detail-story { line-height: 1.24; }
   .nearby { column-gap: 10px; }
+}
+@media (max-width: 500px) {
+  /* Preserve the heading and link gutters. Only the story bleeds 1px per side. */
+  .detail { width: 100%; padding-inline: var(--gutter); overflow-x: hidden; }
+  .detail-story { margin-inline: calc(-1px - var(--gutter)); }
+  /* Share extra space equally on either side of the story, whatever its length. */
+  .detail-copy { grid-template-rows: repeat(3, max-content); align-content: space-evenly; }
 }
 
 .route-overlay, .home-dots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
