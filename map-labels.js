@@ -32,6 +32,9 @@ const compactOffsets = {
   hollywood: { side: 'left' },
 };
 
+// If the screen edge pushes a name over its marker, separate them vertically.
+const edgeOffsets = { amoretown: 18, goldpoint: -9, greenpoint: -4, orangepoint: -16 };
+
 export function setupCardDismissal(card, close, root = document) {
   const controller = new AbortController();
   const outside = target => !card.contains(target) && !target.closest('.hotspot');
@@ -86,11 +89,13 @@ export function setupMapLabels(page, { visible = false, onChange = () => {} } = 
       const side = offset.side || label.dataset.side;
       const positions = { right: anchor + 8, left: anchor - width - 8, below: anchor - width / 2, above: anchor - width / 2 };
       const preferred = positions[side] + (offset.x || 0);
-      label.style.marginTop = (offset.y || 0) + 'px';
       label.style.transform = compact ? 'translateY(-50%)' : side === 'above' ? 'translateY(-100%)' : '';
       // Keep names on screen even when their preferred side is outside the map.
       const rightMargin = label.dataset.label === 'orangepoint' ? 3 : 8;
       const left = Math.max(8 - bounds.left, Math.min(innerWidth - rightMargin - bounds.left - width, preferred));
+      const nearDot = side !== 'below' && left < anchor + 4 && left + width > anchor - 4;
+      const edgeY = nearDot ? edgeOffsets[label.dataset.label] : undefined;
+      label.style.marginTop = (edgeY ?? offset.y ?? 0) + 'px';
       label.style.left = `${left}px`;
     });
   }
