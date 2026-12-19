@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { planTrip, itinerary, roads } from '../routes.js';
+import { planTrip, itinerary, roads, towns } from '../routes.js';
+import { renderAtlas, townTarget } from '../atlas.js';
 import { bayFerryId, postedClosures } from '../road-network.js';
 import { clockTime, lines, nextTrip, serviceTime, stationDepartures } from '../transit.js';
 import { mapOverlay, routeResult, stationInfo } from '../directions-view.js';
@@ -286,11 +287,61 @@ test('the transit map draws only the rail and ferry network, its status and town
   assert.doesNotMatch(road, /class="network|transit-town/);
 });
 
+test('only the initial map image is fetched by the preload scanner', () => {
+  const sources = html => [...html.matchAll(/<img class="map-image" src="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(sources(renderAtlas(true)), ['/assets/conamore-transit-terrain.webp']);
+  assert.deepEqual(sources(renderAtlas(false, 'transit')), ['/assets/conamore-transit-terrain.webp']);
+  assert.deepEqual(sources(renderAtlas(false, 'road')), ['/assets/conamore-map.png']);
+});
+
+test('each town owns its center and no target extends past a nearer town on short maps', () => {
+  for (const width of [134, 181, 208, 380, 488]) {
+    for (const town of towns) {
+      const corners = townTarget(town, width, 15);
+      assert.ok(corners.length >= 3);
+      for (const [i, [x, y]] of corners.entries()) {
+        const [nx, ny] = corners[(i + 1) % corners.length];
+        assert.ok(x * ny - y * nx > 0, town.slug + ' owns its center');
+        for (const other of towns) {
+          const dx = (other.x - town.x) * width / 1024;
+          const dy = (other.y - town.y) * width / 1024;
+          if (Math.abs(dx) >= 30 || Math.abs(dy) >= 30) continue;
+          assert.ok(Math.hypot(x, y) <= Math.hypot(x - dx, y - dy) + 1e-6);
+        }
+      }
+    }
+  }
+});
+
+test('warming the road map stays silent and a failed switch can be retried', async () => {
+  const road = Object.assign(new EventTarget(), { dataset: { src: 'road.png' }, naturalWidth: 1024,
+    removeAttribute(key) { delete this[key]; } });
+  const transit = Object.assign(new EventTarget(), { src: 'terrain.webp' });
+  const page = { dataset: { artwork: 'home' }, querySelector: selector =>
+    ({ querySelector: () => selector === '.road-layer' ? road : transit }) };
+  const notices = [];
+  const atlas = setupMapArtwork(page, (state, mode) => notices.push([state, mode]));
+  assert.equal(road.src, undefined);
+  atlas.warm('road');
+  assert.equal(road.src, 'road.png');
+  assert.equal(notices.length, 0);
+  atlas.show('road');
+  road.dispatchEvent(new Event('error'));
+  assert.deepEqual(notices.at(-1), ['failed', 'road']);
+  atlas.retry();
+  assert.deepEqual(notices.at(-1), ['loading', 'road']);
+  road.dispatchEvent(new Event('load'));
+  await Promise.resolve();
+  assert.deepEqual(notices.at(-1), ['', 'road']);
+  assert.equal(page.dataset.artwork, 'road');
+  atlas.dispose();
+});
+
 test('the homepage stays road-free and pending decodes only reveal the requested guide map', async () => {
   function layer() {
     let finishDecode;
     const image = Object.assign(new EventTarget(), {
-      naturalWidth: 1024, complete: false,
+      naturalWidth: 1024, complete: false, dataset: { src: 'map.png' },
       decode: () => new Promise(resolve => { finishDecode = resolve; }),
     });
     return { querySelector: () => image, load: () => image.dispatchEvent(new Event('load')),

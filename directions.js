@@ -71,40 +71,72 @@ function syncMapLinks(page, view, desktop) {
   }
 }
 
-export function setupMapArtwork(page) {
+export function setupMapArtwork(page, onStatus = () => {}) {
   const layers = { road: page.querySelector('.road-layer'), transit: page.querySelector('.transit-layer') };
   const controller = new AbortController();
-  const ready = new Set();
+  const ready = new Set(), failed = new Set();
   let requested = page.dataset.artwork;
+  const layerFor = mode => mode === 'road' ? 'road' : 'transit';
 
-  function reveal(mode) {
-    if (controller.signal.aborted || mode !== requested) return;
-    page.dataset.artwork = mode;
-    layers.road.hidden = mode !== 'road';
-    layers.transit.hidden = mode === 'road';
+  function update(layer) {
+    if (controller.signal.aborted || layer !== layerFor(requested)) return;
+    if (ready.has(layer) || requested === 'home') {
+      page.dataset.artwork = requested;
+      layers.road.hidden = layer !== 'road';
+      layers.transit.hidden = layer === 'road';
+    }
+    const state = ready.has(layer) ? '' : failed.has(layer) ? 'failed' : 'loading';
+    onStatus(state, requested);
   }
 
   for (const [mode, layer] of Object.entries(layers)) {
     const image = layer.querySelector('img');
+    function fail() {
+      failed.add(mode);
+      update(mode);
+    }
     async function prepare() {
-      if (!image.naturalWidth) return;
+      if (!image.naturalWidth) return fail();
       try {
         await image.decode?.();
       } catch {
-        return;
+        return fail();
       }
+      failed.delete(mode);
       ready.add(mode);
-      reveal(mode);
+      update(mode);
     }
-    if (image.complete && image.naturalWidth) prepare();
-    else image.addEventListener('load', prepare, { once: true, signal: controller.signal });
+    image.addEventListener('load', prepare, { signal: controller.signal });
+    image.addEventListener('error', fail, { signal: controller.signal });
+    if (image.complete && image.src) prepare();
+  }
+
+  // Hidden layers have data-src, so the browser's preload scanner cannot
+  // request the road PNG on a visit to the homepage or transit guide.
+  function warm(mode, retry = false) {
+    const layer = layerFor(mode);
+    const image = layers[layer].querySelector('img');
+    if (!image.src || (retry && failed.delete(layer))) {
+      image.fetchPriority = 'high';
+      image.src = image.dataset.src || image.src;
+    }
   }
 
   return {
-    layers,
+    layers, warm,
     show(mode) {
       requested = mode;
-      if (mode === 'home' || ready.has(mode)) reveal(mode);
+      warm(mode, true);
+      update(layerFor(mode));
+    },
+    retry() {
+      const layer = layerFor(requested);
+      const image = layers[layer].querySelector('img');
+      failed.delete(layer);
+      const src = image.src;
+      image.removeAttribute('src');
+      image.src = src;
+      update(layer);
     },
     dispose() { controller.abort(); },
   };
@@ -153,7 +185,6 @@ export function setupDirections(page, artwork, mode) {
     const overlay = artwork.layers[mode].querySelector('.route-overlay');
     const map = mapOverlay(mode, from, to, route?.legs, extra);
     if (overlay._rendered !== map) { overlay.innerHTML = map; overlay._rendered = map; }
-    artwork.show(mode);
     handle.querySelector('span').innerHTML = body.hidden ? [names.get(from), names.get(to)].filter(Boolean).map(directionName).join(' → ') || 'Directions' : 'Directions';
     if (!sheet.hidden) updateMarkup(result, routeResult(from, to, mode, route, now, extra));
   }

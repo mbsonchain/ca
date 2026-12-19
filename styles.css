@@ -385,3 +385,29 @@ body:has(.trip-sheet:not([hidden])) .site-footer { display: none; }
 
 @media (prefers-reduced-motion: reduce) { .trip-sheet:not([hidden]) { animation: none; } }
 
+
+/* Keep the legend and the northernmost town in separate areas. */
+@media (min-width: 900px) and (max-height: 500px) {
+  .map-tools { left: var(--atlas-control-left); transform: none; }
+}
+@media (max-width: 500px) and (max-height: 500px) {
+  .atlas-page { --atlas-top-gap: 66px; }
+  .map-tools, .site-countdown { left: 50%; transform: translateX(-50%); }
+  .map-tools { display: grid; justify-items: center; }
+}
+
+/* Until decoding finishes, keep stale routes, hit targets and legends out
+   of the active view. The neutral terrain can stay behind the load notice. */
+.map-status {
+  position: absolute; z-index: 16; pointer-events: auto;
+  padding: 6px 12px; text-align: center; background: #fffe;
+}
+.map-status button { min-height: 36px; text-decoration: underline; text-underline-offset: 3px; }
+.home .map-status { top: 0; }
+.guide-page[data-map-state] :is(.road-layer, .home-dots, .route-overlay, .network-key, .atlas-actions) { visibility: hidden; }
+.guide-page[data-map-state] .transit-layer { opacity: .4; }
+.guide-page[data-map-state="failed"] .transit-layer { visibility: hidden; }
+.guide-page[data-map-state]:has(.trip-sheet:not([hidden])) .map-status { top: 0; }
+
+/* Keep the labelled map link reachable when the interactive guide is unavailable. */
+body.fixed-map-page:has(.no-script) { height: auto; overflow: auto; }

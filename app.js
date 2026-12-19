@@ -1,4 +1,4 @@
-import { mountAtlas } from './atlas.js';
+import { fitTownTargets, mountAtlas } from './atlas.js';
 import { pages, notFound, metadata, normalizePageUrl } from './site.js';
 import { renderInterviewPage } from './collection.js';
 import { setupMapLabels } from './map-labels.js';
@@ -12,6 +12,40 @@ const main = document.querySelector('#main');
 let cleanup = () => {};
 let artwork;
 let guideLabelsVisible = false;
+
+function connectArtwork(atlas) {
+  const notice = atlas.querySelector('.map-status');
+  const message = notice.querySelector('span');
+  const retry = notice.querySelector('button');
+  let timer;
+  const images = setupMapArtwork(atlas, (state, mode) => {
+    clearTimeout(timer);
+    if (state) atlas.dataset.mapState = state;
+    else delete atlas.dataset.mapState;
+    const name = mode === 'road' ? 'driving map' : mode === 'transit' ? 'transit map' : 'map';
+    retry.hidden = state !== 'failed';
+    notice.hidden = !state || (state === 'loading' && mode === 'home');
+    message.textContent = !state ? '' : state === 'failed' ? 'couldn’t load the ' + name : 'loading ' + name + '…';
+    if (state === 'loading') {
+      timer = setTimeout(() => {
+        notice.hidden = retry.hidden = false;
+        message.textContent = 'still loading the ' + name;
+      }, 15000);
+    }
+  });
+  retry.addEventListener('click', images.retry);
+  return { ...images, dispose() { clearTimeout(timer); images.dispose(); } };
+}
+
+// A pointer parked over the map at page load is not travel intent.
+function warmMap(event) {
+  if (!artwork || (event.type === 'pointermove' && !event.movementX && !event.movementY)) return;
+  const link = event.target.closest('a[data-view], a[href="/travel"]');
+  if (link) artwork.warm(link.dataset.view || 'road');
+}
+document.addEventListener('pointermove', warmMap);
+document.addEventListener('pointerdown', warmMap);
+document.addEventListener('focusin', warmMap);
 
 function render({ focus = false } = {}) {
   cleanup();
@@ -34,12 +68,12 @@ function render({ focus = false } = {}) {
   if (!mode) guideLabelsVisible = false;
   const atlas = home || mode ? mountAtlas(main, home, mode) : null;
   document.body.classList.toggle('fixed-map-page', Boolean(atlas));
-  if (atlas && !artwork) artwork = setupMapArtwork(atlas);
+  if (atlas && !artwork) artwork = connectArtwork(atlas);
   if (!atlas && artwork) { artwork.dispose(); artwork = null; }
   document.body.classList.toggle('collection-page', Boolean(isInterview));
+  if (atlas) artwork.show(home ? 'home' : mode);
   let section = '';
   if (home) {
-    artwork.show('home');
     const footer = document.querySelector('.site-footer');
     if (!footer.querySelector('.site-countdown')) footer.insertAdjacentHTML('afterbegin', homeClock);
     const clock = footer.querySelector('.site-countdown');
@@ -47,6 +81,7 @@ function render({ focus = false } = {}) {
     cleanup = () => { stopClock(); clock.remove(); };
   } else if (atlas) {
     section = 'guide';
+    const cleanTargets = fitTownTargets(atlas);
     const cleanLabels = setupMapLabels(atlas, {
       visible: guideLabelsVisible,
       onChange: visible => { guideLabelsVisible = visible; },
@@ -63,11 +98,14 @@ function render({ focus = false } = {}) {
         history.replaceState(history.state, '', current);
       },
     });
-    cleanup = () => { cleanCards(); cleanLabels(); directions.dispose(); };
+    cleanup = () => { cleanCards(); cleanTargets(); cleanLabels(); directions.dispose(); };
   } else if (place) {
     section = 'guide';
     if (main.dataset.place !== place.slug) main.innerHTML = renderTown(place);
-    if (history.state?.fromTransit) main.querySelector('.detail-heading a').pathname = '/travel/transit';
+    if (history.state?.fromTransit) {
+      main.querySelector('.detail-heading a').pathname = '/travel/transit';
+      main.querySelector('.map-back').pathname = '/travel/transit';
+    }
   } else if (isInterview) {
     section = 'collection';
     if (!main.querySelector('.interview-content')) main.innerHTML = renderInterviewPage();

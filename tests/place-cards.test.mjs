@@ -14,6 +14,7 @@ function fixture(t, initialPlace) {
     after(child) { child.parent = this.parent; }
     remove() { this.parent = null; }
     contains(target) { return target === this || target?.parent === this; }
+    matches(selector) { return selector === ':focus-visible'; }
     closest(selector) {
       if (selector === '.hotspot' && this.kind === 'hotspot') return this;
       if (selector === '.guide-background, .map-image' && ['background', 'map'].includes(this.kind)) return this;
@@ -168,4 +169,13 @@ test('touch close control and keyboard Escape close pinned cards', t => {
   assert.equal(f.document.activeElement, f.card.directions);
   f.fire(f.document, 'keydown', { key: 'Escape' });
   assert.equal(f.card.hidden, true);
+});
+
+test('pointer focus alone cannot open a preview under the same tap', t => {
+  const f = fixture(t);
+  f.hotspot.matches = () => false;
+  f.hotspot.focus();
+  assert.equal(f.card.hidden, true);
+  f.fire(f.hotspot, 'click');
+  assert.equal(f.card.hidden, false);
 });

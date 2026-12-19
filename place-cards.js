@@ -104,7 +104,11 @@ export function setupCards(main, getContent, directions, { initialPlace, onLeave
       else show(button);
     });
     on(button, 'pointerleave', event => { if (event.pointerType === 'mouse') scheduleClose(); });
-    on(button, 'focus', () => { if (!suppressedFocus) show(button); });
+    // On small screens a preview can cover the marker between pointer
+    // down and up. Wait for click on touch, but preview on keyboard focus.
+    on(button, 'focus', () => {
+      if (!suppressedFocus && button.matches(':focus-visible')) show(button);
+    });
     on(button, 'blur', scheduleClose);
     on(button, 'click', event => {
       if (show(button, true) && event.detail === 0) card.querySelector('.card-directions').focus();

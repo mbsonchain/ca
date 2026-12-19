@@ -16,6 +16,22 @@ const offsets = {
   sfida: { side: 'above', y: -11 },
 };
 
+// On short maps, stagger the closest names to use the available margins.
+const compactOffsets = {
+  amoretown: { y: 9 },
+  amoreport: { side: 'left', y: -14 },
+  'us-city': { side: 'left', y: 1 },
+  mountaintop: { y: -17 },
+  laketown: { side: 'left', y: -8 },
+  clifftown: { side: 'left', y: -6 },
+  sfida: { side: 'left', y: -5 },
+  'formal-city': { y: 10 },
+  orangepoint: { side: 'right', y: -10 },
+  santamore: { side: 'left', y: -5 },
+  greenpoint: { y: 7 },
+  hollywood: { side: 'left' },
+};
+
 export function setupCardDismissal(card, close, root = document) {
   const controller = new AbortController();
   const outside = target => !card.contains(target) && !target.closest('.hotspot');
@@ -61,15 +77,17 @@ export function setupMapLabels(page, { visible = false, onChange = () => {} } = 
   function positionLabels() {
     if (labels.hidden || disposed) return;
     const bounds = canvas.getBoundingClientRect();
+    const compact = bounds.width < 300;
+    const positionsByTown = compact ? compactOffsets : offsets;
     labels.querySelectorAll('.map-label').forEach(label => {
       const width = label.offsetWidth;
       const anchor = Number(label.dataset.x) / 1024 * bounds.width;
-      const offset = offsets[label.dataset.label] || {};
+      const offset = positionsByTown[label.dataset.label] || {};
       const side = offset.side || label.dataset.side;
       const positions = { right: anchor + 8, left: anchor - width - 8, below: anchor - width / 2, above: anchor - width / 2 };
       const preferred = positions[side] + (offset.x || 0);
-      if (offset.y) label.style.marginTop = offset.y + 'px';
-      if (side === 'above') label.style.transform = 'translateY(-100%)';
+      label.style.marginTop = (offset.y || 0) + 'px';
+      label.style.transform = compact ? 'translateY(-50%)' : side === 'above' ? 'translateY(-100%)' : '';
       // Keep names on screen even when their preferred side is outside the map.
       const rightMargin = label.dataset.label === 'orangepoint' ? 3 : 8;
       const left = Math.max(8 - bounds.left, Math.min(innerWidth - rightMargin - bounds.left - width, preferred));

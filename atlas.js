@@ -42,15 +42,19 @@ export function renderAtlas(home, mode = 'road') {
     <section class="map-stage" aria-label="Explore the places of CONAMORE">
       <div class="map-canvas">
         <div class="map-layer road-layer"${transit ? ' hidden' : ''}>
-          <img class="map-image" src="${mapImage}" width="1024" height="1536" alt="${roadDescription}" fetchpriority="${transit ? 'low' : 'high'}">
+          <img class="map-image" ${transit ? 'data-src' : 'src'}="${mapImage}" width="1024" height="1536" alt="${roadDescription}" fetchpriority="${transit ? 'low' : 'high'}">
           <svg class="route-overlay" viewBox="0 0 1024 1536" aria-hidden="true"></svg>
         </div>
         <div class="map-layer transit-layer"${transit ? '' : ' hidden'}>
-          <img class="map-image" src="/assets/conamore-transit-terrain.webp" width="1024" height="1536" alt="${home ? homeDescription : transitDescription}" fetchpriority="${transit ? 'high' : 'low'}">
+          <img class="map-image" ${transit ? 'src' : 'data-src'}="/assets/conamore-transit-terrain.webp" width="1024" height="1536" alt="${home ? homeDescription : transitDescription}" fetchpriority="${transit ? 'high' : 'low'}">
           <svg class="home-dots" viewBox="0 0 1024 1536" aria-hidden="true">${homeDots}</svg>
           <svg class="route-overlay" viewBox="0 0 1024 1536" aria-hidden="true"></svg>
         </div>
         <div class="atlas-actions">${home ? homeActions : guideActions}</div>
+      </div>
+      <div class="map-status" hidden>
+        <span role="status"></span>
+        <button type="button" hidden>retry</button>
       </div>
     </section></div>`;
 }
@@ -75,3 +79,44 @@ export function mountAtlas(main, home, mode) {
   return page;
 }
 
+
+// Split overlapping tap targets at the midpoint between dots. This keeps the
+// full reach of each button on open sides, including on narrow landscape maps.
+export function townTarget(town, width, radius) {
+  let corners = [[-radius, -radius], [radius, -radius], [radius, radius], [-radius, radius]];
+  for (const other of towns) {
+    const dx = (other.x - town.x) * width / 1024;
+    const dy = (other.y - town.y) * width / 1024;
+    if (other === town || Math.abs(dx) >= 2 * radius || Math.abs(dy) >= 2 * radius) continue;
+    const side = ([x, y]) => dx * x + dy * y - (dx * dx + dy * dy) / 2;
+    const clipped = [];
+    for (let i = 0; i < corners.length; i++) {
+      const a = corners[i], b = corners[(i + 1) % corners.length];
+      const start = side(a), end = side(b);
+      if (start <= 0) clipped.push(a);
+      if ((start <= 0) !== (end <= 0)) {
+        const t = start / (start - end);
+        clipped.push(a.map((value, j) => value + t * (b[j] - value)));
+      }
+    }
+    corners = clipped;
+  }
+  return corners;
+}
+
+export function fitTownTargets(page) {
+  const canvas = page.querySelector('.map-canvas');
+  const buttons = [...canvas.querySelectorAll('.hotspot')];
+  const observer = new ResizeObserver(() => {
+    const width = canvas.getBoundingClientRect().width;
+    const radius = buttons[0].offsetWidth / 2;
+    buttons.forEach((button, i) => {
+      const corners = townTarget(towns[i], width, radius);
+      const points = corners.map(([x, y]) => (x + radius) + 'px ' + (y + radius) + 'px');
+      button.style.clipPath = corners.some(([x, y]) => Math.abs(x) < radius || Math.abs(y) < radius)
+        ? 'polygon(' + points.join(',') + ')' : '';
+    });
+  });
+  observer.observe(canvas);
+  return () => observer.disconnect();
+}
