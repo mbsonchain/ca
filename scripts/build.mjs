@@ -1,6 +1,6 @@
-import { mkdir, copyFile, cp, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdir, copyFile, cp, readFile, writeFile, rm, rename } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { renderTown, escape } from '../town-page.js';
+import { renderTown, escape, bySlug } from '../town-page.js';
 import { renderAtlas } from '../atlas.js';
 import { homeClock } from '../countdown.js';
 import { renderInterviewPage } from '../collection.js';
@@ -12,6 +12,27 @@ await mkdir('dist/travel', { recursive: true });
 await mkdir('dist/visit', { recursive: true });
 for (const file of ['measurement.js', 'mobile-preview.html', 'desktop-preview.html']) await copyFile(file, `dist/${file}`);
 await cp('assets', 'dist/assets', { recursive: true });
+
+// The printed atlas predates Mountainhead. Keep its original artwork and
+// show the unlabelled map only beneath the one updated town name.
+await rename('dist/assets/conamore-map-labelled.png', 'dist/assets/printed-atlas.png');
+await writeFile('dist/travel/labelled-map.html', `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CONAMORE</title>
+<style>body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh}svg{width:100%;max-width:1024px;max-height:100vh;max-height:100dvh}</style>
+</head><body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1536" role="img" aria-label="CONAMORE road map with town names">
+  <defs><clipPath id="label"><rect x="464" y="593" width="136" height="24"/></clipPath></defs>
+  <image href="/assets/printed-atlas.png" width="1024" height="1536"/>
+  <g clip-path="url(#label)">
+    <rect width="1024" height="1536" fill="white"/>
+    <image href="/assets/conamore-map.png" width="1024" height="1536"/>
+  </g>
+  <text x="466.5" y="610" font-family="DejaVu Serif,Georgia,serif" font-size="18" font-weight="bold"
+    fill="#10133b" stroke="white" stroke-width="1.5" paint-order="stroke" textLength="147" lengthAdjust="spacingAndGlyphs">${escape(bySlug.get('mountainhead').name)}</text>
+</svg></body></html>`);
 
 // Relative module imports inherit the directory, so the cards, town data and
 // stylesheet all get new URLs together, including on entry through another page.

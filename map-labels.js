@@ -21,7 +21,7 @@ const compactOffsets = {
   amoretown: { y: 9 },
   amoreport: { side: 'left', y: -14 },
   'us-city': { side: 'left', y: 1 },
-  mountaintop: { y: -17 },
+  mountainhead: { y: -17 },
   laketown: { side: 'left', y: -8 },
   clifftown: { side: 'left', y: -6 },
   sfida: { side: 'left', y: -5 },

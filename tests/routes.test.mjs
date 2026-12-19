@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { planTrip, names, roads, towns } from '../routes.js';
 import { places } from '../places.js';
+import { normalizePageUrl, pages } from '../site.js';
 
 const findRoute = (from, to, closed) => planTrip(from, to, 'road', 360, closed).legs ?? null;
 
@@ -46,9 +47,24 @@ test('every town pair connects in both directions on the surveyed network', () =
   }
 });
 
+test('Mountainhead has one canonical page and old town and direction links still work', () => {
+  const town = new URL('https://www.visitconamore.com/travel/mountaintop');
+  normalizePageUrl(town);
+  assert.equal(town.pathname, '/travel/mountainhead');
+  assert.equal(pages.get(town.pathname).place.name, 'Mountainhead');
+  assert.equal(pages.has('/travel/mountaintop'), false);
+  for (const field of ['place', 'from', 'to']) {
+    const link = new URL('/travel?mode=transit&' + field + '=mountaintop&closed=mountaintop~laketown~east-shore', town);
+    normalizePageUrl(link);
+    assert.equal(link.pathname, '/travel/transit');
+    assert.equal(link.searchParams.get(field), 'mountainhead');
+    assert.ok(roads.some(road => road.id === link.searchParams.get('closed')));
+  }
+});
+
 test('a closed lake road sends directions around the other shore', () => {
-  const [usual] = findRoute('mountaintop','laketown');
-  const detour = findRoute('mountaintop','laketown',new Set([usual.edge.id]));
+  const [usual] = findRoute('mountainhead','laketown');
+  const detour = findRoute('mountainhead','laketown',new Set([usual.edge.id]));
   assert.equal(detour.length, 1);
   assert.notEqual(detour[0].edge.variant, usual.edge.variant);
 });

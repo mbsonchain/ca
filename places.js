@@ -30,7 +30,7 @@ export const places = [
     intro: 'The industrial heart of CONAMORE, nestled in the US Bay.',
     detail: 'Amoreport was originally built in the early 20th century around a natural deepwater harbor at the edge of the inner US Bay, and reconstructed from the ground up by the Second Republic with support from the US Company. Home to the largest port in CONAMORE, it has since become a city of people and machines working around the clock to support the rest of the territory.\n\nToday, Amoreport is an industrial juggernaut handling hundreds of millions of metric tons of cargo annually and serving as the birthplace of the US Railway. Miles of factories, shipyards and freight terminals give way to some of the most advanced technology in the world, as well as some of the most diverse working-class neighborhoods in CONAMORE.\n\nIt is a true 24-hour city: at six in the morning, you\'ll see half the people at the breakfast counter are eating dinner.',
     notes: 'The ferry crosses US Bay to US City in 45 minutes. The US Rail Express leaves for Hollywood at 5 AM and 1 PM. Passenger ferries and US Rail Regional trains run all night. Vehicles use a separate ferry.',
-    nearby: ['us-city', 'mountaintop', 'camporella'],
+    nearby: ['us-city', 'mountainhead', 'camporella'],
   },
   {
     slug: 'us-city', name: 'US City', x: 180, y: 606, region: 'Capitol District',
@@ -41,17 +41,17 @@ export const places = [
     nearby: ['amoretown', 'amoreport', 'flowertown'],
   },
   {
-    slug: 'mountaintop', name: 'Mountaintop', x: 452, y: 604, region: 'Outer District',
+    slug: 'mountainhead', name: 'Mountainhead', x: 452, y: 604, region: 'Outer District',
     population: 3481,
-    intro: 'Our very own mountain retreat at the highest point in the territory.',
-    detail: 'Long before people from all over the territory came to Mountaintop to snowboard, enjoy the après-ski, or do drugs in the peaceful bliss of the cold, families would make the trip up to what was once called Alpeggio every summer with their cattle. The result is some of the world’s best dairy products, made with zero-waste innovations the big cities still can’t rival.\n\nMany of the wooden cabins scattered across the hillside were built by hand, and still belong to those same families, many of whom have since started doing Airbnb.\n\nMountaintop remains the most popular winter destination in CONAMORE, both for its snow, and for the hot springs stemming from the northern horn of Lake FORMAL, formerly Lago di Benaco. Not many people still live here year-round, but those who do will tell you it’s much prettier in August.',
+    intro: 'Our very own mountain retreat.',
+    detail: 'Long before people from all over the territory came to Mountainhead to snowboard, enjoy the après-ski, or do drugs in the peaceful bliss of the cold, families would make the trip up to what was once called Alpeggio every summer with their cattle. The result is some of the world’s best dairy products, made with zero-waste innovations the big cities still can’t rival.\n\nMany of the wooden cabins scattered across the hillside were built by hand, and still belong to those same families, many of whom have since started doing Airbnb.\n\nMountainhead remains the most popular winter destination in CONAMORE, both for its snow, and for the hot springs stemming from the northern horn of Lake FORMAL, formerly Lago di Benaco. Not many people still live here year-round, but those who do will tell you it’s much prettier in August.',
     notes: 'Both roads to Laketown skirt Lake FORMAL. Lago d’Amore is the smaller lake to the northwest. Allow three and a half hours for the roughly 100-mile drive along the east shore, or four and a half hours along the west.',
     nearby: ['laketown', 'amoreport'],
   },
   {
     slug: 'freeport', name: 'Freeport', x: 727, y: 601, region: 'Freetown FORMAL',
     population: 451683,
-    intro: 'The young port city where Freetown FORMAL meets the sea.',
+    intro: 'The young port city and industrial center of Freetown FORMAL.',
     detail: 'Established in 1977 alongside the completion of its very own deepwater port, Freeport is situated on the open sea, and is full of both culture and commerce. In the years prior, Freetown FORMAL remained famously neutral in the 20 Year War, but residents struggled nonetheless due to an unreliable supply chain.\n\nToday, Freeport allows the island to receive shipments independently from all over the world, as well as provide the Northern Territory with its most important (and only) connection to the rest of CONAMORE, due to both its unique geographic position and cultural influence.\n\nEvery morning at 8 AM, the overnight ferry from Camporella pulls in and shocks Northerners with a view of our sandy bluffs straight out of a movie. Stick around to experience a vibrant culture built around beautiful beaches, fresh fish, underground art, and the Underground itself, which runs straight from Main Station to the island’s capital, Freetown.',
     notes: 'The 8:00 AM ship connects to the 8:20 AM Freetown Underground at Freeport Main Station, arriving at Freetown Station at 9:05 AM. For the 7 PM return ship, leave Freetown by 5:40 PM and allow 30 minutes to board.',
     nearby: ['camporella', 'freetown'],
@@ -62,7 +62,7 @@ export const places = [
     intro: 'A tourist paradise on the southern edge of Lake FORMAL.',
     detail: 'Nestled in the Amore Mountains on the southern shore of Lake FORMAL, Laketown is a small municipality of under 50,000 that turns into a tourist destination hosting up to 500,000 daily visitors during peak season.\n\nThe FORMAL basin that supports Laketown sits 2,000 meters above sea level and has supported life for over 10,000 years, with the original islanders referring to it as dáʔaw, meaning “The Lake,” even before it was named Lago di Benaco by Italian settlers. The region is one of a kind due to its alpine nature, and has since become the summer capital of the Outer District, winning the CBT Tourism Award every year since 2019.\n\nOn the first Sunday in August, people come from all over CONAMORE for the annual lake crossing, with festivities beginning on the waterfront the night before and resuming the following afternoon when the last swimmer comes in. Don’t party too hard if you’re gonna swim: we get waves too.',
     notes: 'Laketown sits at the meeting of the lake road and the routes leading south. The western road leads through the mountain gap to Flowertown.',
-    nearby: ['mountaintop', 'clifftown', 'flowertown'],
+    nearby: ['mountainhead', 'clifftown', 'flowertown'],
   },
   {
     slug: 'freetown', name: 'Freetown', x: 738, y: 707, region: 'Freetown FORMAL',
@@ -75,7 +75,7 @@ export const places = [
   {
     slug: 'clifftown', name: 'Clifftown', x: 657, y: 812, region: 'Outer District',
     population: 7832,
-    intro: 'A medieval fishing village built straight up the east coast of Amore Island.',
+    intro: 'A medieval fishing village built straight up the CONAMORE coast.',
     detail: 'Clifftown was built over hundreds of years along a particularly steep stretch of the eastern coast of Amore Island. Its colorful houses, narrow staircases and little fishing harbor have made it one of the most popular summer destinations in the Outer District.\n\nHaving run out of room to build some time ago, the people of Clifftown continued construction upwards, several hundred feet above the sea. Though much of the town now makes its living from tourism, local fishermen still bring in the morning catch, and an archaic system of pulleys carries fish from the boats below directly to the kitchens of some of the finest seafood restaurants in CONAMORE.\n\nFreetown daytrippers can take the morning ferry and return home well after sunset to spend a day immersed in an older way of life. The pulleys are for fish only, so be ready to make use of the stairs.',
     notes: 'Take the 5:45 AM ferry from Freetown, arrive at 10:15 AM and catch the 6:10 PM boat home.',
     nearby: ['laketown', 'freetown', 'sfida'],
@@ -91,7 +91,7 @@ export const places = [
   {
     slug: 'flowertown', name: 'Flowertown', x: 245, y: 929, region: 'Centroamore',
     population: 307593,
-    intro: 'A well-kept “secret” on the green west coast of CONAMORE.',
+    intro: 'A well-kept “secret” on the green west coast of Amore Island.',
     detail: 'If you’ve ever run to US Market at the last minute to grab flowers for a first date, chances are they came from Flowertown. Tucked away in the green coastal hills of Centroamore just south of the Central Bay, this former farming village has grown into a city of over 300,000, the largest in the region.\n\nAs you drive past the historic center, the region expands into some of the beautiful nature the territory has to offer, including Capo Centrale, which serves as the gateway to Open City and SCA. The US Railway has made it possible for millions to come and explore all that our nature has to offer, and for flowers cut here in the morning to be on sale in both US City and Hollywood that same afternoon.\n\nFor a few weeks every spring, the hills turn all sorts of ridiculous colors, and you’ll understand right away why so many people get married here.',
     notes: 'The US Rail Intercity stops here between US City and Hollywood. The US Rail Express passes inland. The coastal road reaches US City in about 575 miles and Open City in 300.',
     nearby: ['us-city', 'laketown', 'open-city'],

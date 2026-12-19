@@ -4,6 +4,9 @@
   "framework": null,
   "cleanUrls": true,
   "redirects": [
+    { "source": "/assets/conamore-map-labelled.png", "destination": "/travel/labelled-map", "permanent": true },
+    { "source": "/travel/mountaintop", "destination": "/travel/mountainhead", "permanent": true },
+    { "source": "/travel-guide/mountaintop", "destination": "/travel/mountainhead", "permanent": true },
     { "source": "/visit-conamore", "destination": "/visit", "permanent": true },
     { "source": "/visit-conamore/conamore-is-a-place", "destination": "/visit/conamore", "permanent": true },
     { "source": "/travel-guide", "has": [{ "type": "query", "key": "mode", "value": "transit" }], "destination": "/travel/transit", "permanent": true },

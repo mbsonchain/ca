@@ -37,14 +37,20 @@ export function normalizePageUrl(url) {
   url.pathname = url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
   if (url.pathname === '/home' || url.pathname === '/index') url.pathname = '/';
 
+  if (url.pathname === '/travel/mountaintop') url.pathname = '/travel/mountainhead';
+
   // Old directions links may still contain mode=transit after the server redirects.
   if (url.pathname !== '/travel' && url.pathname !== '/travel/transit') return;
   if (url.searchParams.get('mode') === 'transit') url.pathname = '/travel/transit';
   url.searchParams.delete('mode');
-  for (const field of ['from', 'to']) {
+  for (const field of ['from', 'to', 'place']) {
     const value = url.searchParams.get(field);
-    if (value !== publicSlug(value)) url.searchParams.set(field, publicSlug(value));
+    const slug = value === 'mountaintop' ? 'mountainhead' : publicSlug(value);
+    if (value !== slug) url.searchParams.set(field, slug);
   }
+  // Old shared routes can also name a town in a closed road segment.
+  const closed = url.searchParams.get('closed');
+  if (closed?.includes('mountaintop')) url.searchParams.set('closed', closed.replaceAll('mountaintop', 'mountainhead'));
 }
 
 export function metadata(path, page) {
