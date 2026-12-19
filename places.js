@@ -107,7 +107,7 @@ export const places = [
   {
     slug: 'sfida', name: 'Sfida', x: 821, y: 973, region: 'Desert District',
     population: 131428,
-    intro: 'Where the desert meets the sea with hope.',
+    intro: 'Where the desert meets the sea.',
     detail: 'Every afternoon, thousands of people arrive in Sfida from Freetown, having spent the better part of the day crossing the world famous Conamore Bay. A small town turned large port, Sfida was founded in 1625 where the desert meets the sea to host westward settlers arriving with hope for a better life. Today, it remains the industrial center of the east coast, as well as home to a growing underground art and culinary scene.\n\nFor those continuing on to Formal City, however, there’s still the small matter of 700 straight miles of Desert FORMAL. If somebody from Formal City is waiting for you at the ferry, they probably left the house yesterday.\n\nThe Second Republic, with assistance from the US Company, has recently begun renovations in Sfida, ushering in an era of expansion and fostering a deeper connection between the mainland and Freetown FORMAL with a brand new US Rail line connecting the two coasts once and for all.',
     notes: 'The ferry from Freetown takes eight and a half hours through the Amore Strait in CONAMORE Bay. From the port, the drive inland to Formal City covers about 700 miles in thirteen and a half hours.',
     nearby: ['clifftown', 'formal-city', 'freetown'],
