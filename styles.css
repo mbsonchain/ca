@@ -396,16 +396,14 @@ body:has(.trip-sheet:not([hidden])) .site-footer { display: none; }
   .map-tools { display: grid; justify-items: center; }
 }
 
-/* Until decoding finishes, keep stale routes, hit targets and legends out
-   of the active view. The neutral terrain can stay behind the load notice. */
+/* Keep the terrain unchanged while the requested layer decodes. */
 .map-status {
   position: absolute; z-index: 16; pointer-events: auto;
-  padding: 6px 12px; text-align: center; background: #fffe;
+  padding: 6px 12px; text-align: center;
 }
 .map-status button { min-height: 36px; text-decoration: underline; text-underline-offset: 3px; }
 .home .map-status { top: 0; }
 .guide-page[data-map-state] :is(.road-layer, .home-dots, .route-overlay, .network-key, .atlas-actions) { visibility: hidden; }
-.guide-page[data-map-state] .transit-layer { opacity: .4; }
 .guide-page[data-map-state="failed"] .transit-layer { visibility: hidden; }
 .guide-page[data-map-state]:has(.trip-sheet:not([hidden])) .map-status { top: 0; }
 

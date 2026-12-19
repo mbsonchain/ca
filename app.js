@@ -23,13 +23,11 @@ function connectArtwork(atlas) {
     if (state) atlas.dataset.mapState = state;
     else delete atlas.dataset.mapState;
     const name = mode === 'road' ? 'driving map' : mode === 'transit' ? 'transit map' : 'map';
-    retry.hidden = state !== 'failed';
-    notice.hidden = !state || (state === 'loading' && mode === 'home');
-    message.textContent = !state ? '' : state === 'failed' ? 'couldn’t load the ' + name : 'loading ' + name + '…';
+    notice.hidden = retry.hidden = state !== 'failed';
+    message.textContent = state === 'failed' ? 'couldn’t load the ' + name : '';
     if (state === 'loading') {
       timer = setTimeout(() => {
         notice.hidden = retry.hidden = false;
-        message.textContent = 'still loading the ' + name;
       }, 15000);
     }
   });
