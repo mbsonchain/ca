@@ -11,7 +11,7 @@ import { renderArticle } from '../article.js';
 function checkStory(html, place) {
   const story = html.match(/<div class="detail-story">([\s\S]*?)<\/div>/)[1];
   const paragraphs = [...story.matchAll(/<p>([^<]+)<\/p>/g)].map(match => match[1]);
-  if (place.slug === 'amoretown') assert.equal(paragraphs.length, 4);
+  if (place.slug === 'amoretown') assert.equal(paragraphs.length, 3);
   else assert.ok(paragraphs.length >= 2 && paragraphs.length <= 3, place.name);
   assert.deepEqual(paragraphs, place.detail.split('\n\n').map(escape));
   // Keep the text intact when paragraph boundaries are stripped for copying.
@@ -152,7 +152,7 @@ test('the revised guide separates town stories from map travel notices', async (
   assert.match(renderTown(bySlug.get('amoreport')), /Population 698,732\* \(in US City metro\)/);
   assert.match(stories.get('santamore'), /^East of the Santamore Mountains,/);
   assert.match(stories.get('freeport'), /Established in 1977/);
-  assert.match(stories.get('amoretown'), /Central Bay/);
+  assert.match(stories.get('amoretown'), /Article 13 .*Punta Grazia .*Punto Alessandro/);
   assert.match(stories.get('amoretown'), /Amore Accords/);
   assert.match(stories.get('flowertown'), /Capo Nostra/);
   assert.match(renderTown(bySlug.get('amoretown')), /Population 444,317\s*\(metro\)/);
