@@ -11,7 +11,8 @@ import { renderArticle } from '../article.js';
 function checkStory(html, place) {
   const story = html.match(/<div class="detail-story">([\s\S]*?)<\/div>/)[1];
   const paragraphs = [...story.matchAll(/<p>([^<]+)<\/p>/g)].map(match => match[1]);
-  assert.ok(paragraphs.length >= 2 && paragraphs.length <= 3, place.name);
+  if (place.slug === 'amoretown') assert.equal(paragraphs.length, 4);
+  else assert.ok(paragraphs.length >= 2 && paragraphs.length <= 3, place.name);
   assert.deepEqual(paragraphs, place.detail.split('\n\n').map(escape));
   // Keep the text intact when paragraph boundaries are stripped for copying.
   assert.equal(story.replace(/<\/?p>/g, ''), escape(place.detail.replaceAll('\n\n', ' ')));
@@ -26,6 +27,9 @@ test('towns and both interview URLs are static documents, and only home shows th
   for (const file of ['app.js', 'place-cards.js', 'town-page.js', 'places.js', 'styles.css']) {
     assert.equal(await readFile(`dist${bundle}/${file}`, 'utf8'), await readFile(file, 'utf8'));
   }
+  const printed = await read('travel/labelled-map');
+  assert.match(printed, /<text x="47" y="488"[^>]*>Flowertown<\/text>/);
+  assert.match(printed, /<text x="115" y="936"[^>]*>Amoretown<\/text>/);
   assert.equal(await read('home'), home);
   assert.ok(pages.get('/')?.home);
   assert.ok(home.includes('href="/" aria-current="page">home</a>'));
@@ -148,7 +152,13 @@ test('the revised guide separates town stories from map travel notices', async (
   assert.match(renderTown(bySlug.get('amoreport')), /Population 698,732\* \(in US City metro\)/);
   assert.match(stories.get('santamore'), /^East of the Santamore Mountains,/);
   assert.match(stories.get('freeport'), /Established in 1977/);
-  assert.match(stories.get('flowertown'), /Central Bay/);
+  assert.match(stories.get('amoretown'), /Central Bay/);
+  assert.match(stories.get('amoretown'), /Amore Accords/);
+  assert.match(stories.get('flowertown'), /Capo Nostra/);
+  assert.match(renderTown(bySlug.get('amoretown')), /Population 444,317\s*\(metro\)/);
+  assert.equal(bySlug.get('flowertown').population, 12426);
+  assert.equal(bySlug.get('flowertown').region, 'Capitol District');
+  assert.equal(bySlug.get('amoretown').region, 'Centroamore');
   assert.match(stories.get('laketown'), /southern shore of Lake FORMAL/);
   assert.match(stories.get('formal-city'), /Duce Conamore/);
   assert.equal(places.find(p => p.slug === 'orangepoint').intro, '404');

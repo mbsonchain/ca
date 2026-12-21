@@ -14,7 +14,7 @@ test('the northern island road is shorter than the road from Freetown to Goldpoi
 });
 
 test('the renamed towns and every regional link resolve on the revised atlas', () => {
-  const expected = { goldpoint:[886,814], greenpoint:[947,946], sfida:[821,973], orangepoint:[957,1076], amoretown:[46,501], flowertown:[245,929] };
+  const expected = { goldpoint:[886,814], greenpoint:[947,946], sfida:[821,973], orangepoint:[957,1076], flowertown:[46,501], amoretown:[245,929] };
   for (const [slug, point] of Object.entries(expected)) {
     const place = towns.find(p => p.slug === slug);
     assert.deepEqual([place.x, place.y], point);
@@ -24,6 +24,14 @@ test('the renamed towns and every regional link resolve on the revised atlas', (
   assert.equal(places.find(p => p.slug === 'greenpoint').region, 'Island FORMAL');
   assert.ok(towns.every(p => p.x !== 874 || p.y !== 1174));
   for (const p of places) for (const slug of p.nearby) assert.ok(places.some(other => other.slug === slug));
+});
+
+test('the bay road reaches Flowertown and the Intercity serves Amoretown', () => {
+  const bay = planTrip('us-city', 'flowertown', 'road', 360);
+  assert.equal(bay.driving, 180);
+  assert.equal(bay.drivingMiles, 110);
+  assert.equal(planTrip('us-city', 'flowertown', 'transit', 360).status, 'unconnected');
+  assert.equal(planTrip('us-city', 'amoretown', 'transit', 360).status, 'ok');
 });
 
 test('every town pair connects in both directions on the surveyed network', () => {

@@ -13,8 +13,7 @@ await mkdir('dist/visit', { recursive: true });
 for (const file of ['measurement.js', 'mobile-preview.html', 'desktop-preview.html']) await copyFile(file, `dist/${file}`);
 await cp('assets', 'dist/assets', { recursive: true });
 
-// The printed atlas predates Mountainhead. Keep its original artwork and
-// show the unlabelled map only beneath the one updated town name.
+// Keep the original artwork and mask only the three obsolete printed names.
 await rename('dist/assets/conamore-map-labelled.png', 'dist/assets/printed-atlas.png');
 await writeFile('dist/travel/labelled-map.html', `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -24,14 +23,22 @@ await writeFile('dist/travel/labelled-map.html', `<!doctype html>
 <style>body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh}svg{width:100%;max-width:1024px;max-height:100vh;max-height:100dvh}</style>
 </head><body>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1536" role="img" aria-label="CONAMORE road map with town names">
-  <defs><clipPath id="label"><rect x="464" y="593" width="136" height="24"/></clipPath></defs>
+  <defs><clipPath id="label">
+    <rect x="464" y="593" width="136" height="24"/>
+    <rect x="44" y="472" width="121" height="19"/>
+    <rect x="112" y="919" width="122" height="21"/>
+  </clipPath></defs>
   <image href="/assets/printed-atlas.png" width="1024" height="1536"/>
   <g clip-path="url(#label)">
     <rect width="1024" height="1536" fill="white"/>
     <image href="/assets/conamore-map.png" width="1024" height="1536"/>
   </g>
-  <text x="466.5" y="610" font-family="DejaVu Serif,Georgia,serif" font-size="18" font-weight="bold"
-    fill="#10133b" stroke="white" stroke-width="1.5" paint-order="stroke" textLength="147" lengthAdjust="spacingAndGlyphs">${escape(bySlug.get('mountainhead').name)}</text>
+  <g font-family="DejaVu Serif,Georgia,serif" font-size="18" font-weight="bold"
+    fill="#10133b" stroke="white" stroke-width="1.5" paint-order="stroke">
+    <text x="466.5" y="610" textLength="147" lengthAdjust="spacingAndGlyphs">${escape(bySlug.get('mountainhead').name)}</text>
+    <text x="47" y="488" textLength="116" lengthAdjust="spacingAndGlyphs">${escape(bySlug.get('flowertown').name)}</text>
+    <text x="115" y="936" textLength="115" lengthAdjust="spacingAndGlyphs">${escape(bySlug.get('amoretown').name)}</text>
+  </g>
 </svg></body></html>`);
 
 // Relative module imports inherit the directory, so the cards, town data and

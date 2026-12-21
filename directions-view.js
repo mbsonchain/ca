@@ -14,7 +14,7 @@ const construction = lines.filter(edge => edge.status === 'in-progress');
 // These are public planning estimates, never departures. The northern
 // extension has no agreed journey time and remains outside the timetable.
 const targets = new Map([
-  ['flowertown~formal-city', '3 hr 10 min · hourly'],
+  ['amoretown~formal-city', '3 hr 10 min · hourly'],
   ['formal-city~hollywood', '3 hr 20 min · every 30 min'],
   ['santamore~formal-city', '2 hr 5 min · hourly'],
   ['formal-city~sfida', '4 hr 10 min · every 2 hr'],

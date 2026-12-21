@@ -6,7 +6,7 @@ function mapLabel(place) {
   const left = ['amoretown', 'flowertown', 'open-city'].includes(place.slug);
   const below = ['sfida', 'orangepoint', 'clifftown'].includes(place.slug);
   const side = below ? 'below' : left ? 'left' : 'right';
-  const dy = below ? 7 : ({ laketown: 6, santamore: 10, amoretown: -9, greenpoint: -8 }[place.slug] || 0);
+  const dy = below ? 7 : ({ laketown: 6, santamore: 10, flowertown: -9, greenpoint: -8 }[place.slug] || 0);
   const name = escape(place.name).replace('Sunset Cliffs', 'Sunset<br>Cliffs');
   return `<span class="map-label" data-label="${place.slug}" data-x="${place.x}" data-side="${side}" style="top:calc(${place.y / 1536 * 100}% + ${dy}px)">${name}</span>`;
 }

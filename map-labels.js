@@ -18,7 +18,7 @@ const offsets = {
 
 // On short maps, stagger the closest names to use the available margins.
 const compactOffsets = {
-  amoretown: { y: 9 },
+  flowertown: { y: 9 },
   amoreport: { side: 'left', y: -14 },
   'us-city': { side: 'left', y: 1 },
   mountainhead: { y: -17 },
@@ -33,7 +33,7 @@ const compactOffsets = {
 };
 
 // If the screen edge pushes a name over its marker, separate them vertically.
-const edgeOffsets = { amoretown: 18, goldpoint: -9, greenpoint: -4, orangepoint: -16 };
+const edgeOffsets = { flowertown: 18, goldpoint: -9, greenpoint: -4, orangepoint: -16 };
 
 export function setupCardDismissal(card, close, root = document) {
   const controller = new AbortController();
